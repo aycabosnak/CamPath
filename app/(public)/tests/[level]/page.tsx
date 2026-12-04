@@ -2,6 +2,9 @@
 
 /** Shared A1–C1 level overview. The route is historical; the page is
  * learner-facing curriculum discovery, not a Tests-only page. */
+import { SkillIcon } from "@/components/brand/SkillIcon";
+import { SKILL_COLOR } from "@/constants/skillTheme";
+import { cn } from "@/components/lib/cn";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -12,7 +15,6 @@ import {
 } from "@/services/learningDiscoveryService";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { SkillBadge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { StudyPath } from "@/components/study-path/StudyPath";
 import type { StudyPathNodeData } from "@/components/study-path/StudyPath";
@@ -129,11 +131,15 @@ export default function TestLevelPage() {
           {areas.map((area) => {
             const available = Boolean(area.lessonHref || area.practiceHref);
             return (
-              <Card key={area.skill} className={!available ? "availability-card-unavailable" : undefined}>
-                <div className="mb-3">
-                  <SkillBadge skill={area.skill} />
+              <Card
+                key={area.skill}
+                className={cn("skill-card", !available && "availability-card-unavailable")}
+                style={{ ["--skill" as string]: SKILL_COLOR[area.skill] }}
+              >
+                <div className="skill-card-head mb-3">
+                  <span className="skill-icon-wrap"><SkillIcon skill={area.skill} size={20} /></span>
+                  <h3 className="text-h3">{area.label}</h3>
                 </div>
-                <h3 className="text-h3 mb-1">{area.label}</h3>
                 <p className="text-small text-ink-soft mb-4">{area.description}</p>
                 <p className="text-caption normal-case mb-4">
                   {area.lessonCount

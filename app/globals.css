@@ -114,7 +114,7 @@
   .text-h3         { font-family: var(--font-body);    font-weight: 600; font-size: 20px; line-height: 28px; }
   .text-body-l     { font-family: var(--font-body);    font-size: 18px; line-height: 28px; }
   .text-small      { font-family: var(--font-body);    font-size: 14px; line-height: 20px; }
-  .text-caption    { font-family: var(--font-body);    font-size: 12px; line-height: 16px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--color-ink-soft); }
+  .text-caption    { font-family: var(--font-body);    font-size: 13px; line-height: 18px; font-weight: 600; color: var(--color-ink-soft); }
   /* Use for ANY number representing real measured data — never decorative. */
   .text-data       { font-family: var(--font-mono);    font-weight: 600; color: var(--color-ink); }
 
@@ -172,10 +172,9 @@
   .card:hover { border-color: var(--color-pine); }
 
   .card-eyebrow {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
     color: var(--color-ink-soft);
     margin-bottom: var(--space-1);
   }
@@ -364,11 +363,21 @@
     height: 22px;
     padding: 0 var(--space-2);
     border-radius: var(--radius-chip);
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.02em;
     white-space: nowrap;
+  }
+  .badge-skill {
+    gap: 6px;
+    background: color-mix(in srgb, var(--skill) 9%, transparent);
+    color: var(--skill);
+  }
+  .badge-skill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--skill);
   }
   .badge-neutral {
     background: rgba(22, 35, 44, 0.06);
@@ -435,6 +444,127 @@
     padding: 104px 0 88px;
     background: var(--color-paper-raised);
     border-bottom: 1px solid var(--color-line);
+  }
+  /* ---------- Route map (brand signature) ---------- */
+  .route-map { width: 100%; }
+  .route-map-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .route-line {
+    fill: none;
+    stroke: var(--color-pine);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .route-line-future {
+    fill: none;
+    stroke: var(--color-sage);
+    stroke-width: 4;
+    stroke-dasharray: 2 12;
+    stroke-linecap: round;
+  }
+  .route-station {
+    fill: var(--color-paper-raised);
+    stroke: var(--color-pine);
+    stroke-width: 4;
+    transition: r var(--duration-micro) var(--ease-calm);
+  }
+  .route-station-you { fill: var(--color-gold); stroke: var(--color-ink); }
+  .route-station-future { fill: var(--color-paper); stroke: var(--color-sage); stroke-width: 3; stroke-dasharray: 3 4; }
+  .route-label { font-family: var(--font-display); font-size: 30px; font-weight: 600; fill: var(--color-ink); }
+  .route-label-future { font-family: var(--font-display); font-size: 24px; fill: var(--color-sage); }
+  .route-name { font-family: var(--font-body); font-size: 15px; fill: var(--color-ink-soft); }
+  .route-you { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: var(--color-gold); }
+  .route-stop { cursor: pointer; }
+  .route-stop:hover .route-station,
+  .route-stop:focus-visible .route-station { r: 16px; fill: var(--color-pine-soft); }
+  .route-stop:focus-visible { outline: none; }
+  .route-stop:focus-visible .route-label { text-decoration: underline; }
+
+  /* One orchestrated moment: the line draws, then the stations appear. */
+  .route-map-animate .route-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: route-draw 1.6s var(--ease-calm) 0.2s forwards;
+  }
+  .route-map-animate .route-stop,
+  .route-map-animate .route-c2 {
+    opacity: 0;
+    animation: route-stop-in 0.5s var(--ease-calm) forwards;
+    animation-delay: calc(0.35s + var(--i, 6) * 0.22s);
+  }
+  @keyframes route-draw { to { stroke-dashoffset: 0; } }
+  @keyframes route-stop-in { to { opacity: 1; } }
+
+  .route-list { display: none; list-style: none; margin: 0; padding: 0; }
+  .route-list-item {
+    position: relative;
+    padding: 0 0 18px 34px;
+  }
+  .route-list-item::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 14px;
+    bottom: -2px;
+    width: 5px;
+    background: var(--color-pine);
+  }
+  .route-list-item:last-child::before { display: none; }
+  .route-list-item::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 4px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--color-paper-raised);
+    border: 4px solid var(--color-pine);
+    box-sizing: border-box;
+  }
+  .route-list-you::after { background: var(--color-gold); border-color: var(--color-ink); }
+  .route-list-future::after { border: 3px dashed var(--color-sage); background: var(--color-paper); }
+  .route-list-item:nth-last-child(2)::before { background: repeating-linear-gradient(var(--color-sage) 0 4px, transparent 4px 10px); width: 3px; left: 10px; }
+  .route-list-link,
+  .route-list-future { display: flex; align-items: baseline; gap: 12px; }
+  .route-list-label { font-family: var(--font-display); font-size: 22px; font-weight: 600; min-width: 36px; }
+  .route-list-future .route-list-label { color: var(--color-sage); }
+  .route-list-badge { margin-left: 8px; color: var(--color-gold); font-size: 13px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .route-map-animate .route-line { animation: none; stroke-dashoffset: 0; }
+    .route-map-animate .route-stop,
+    .route-map-animate .route-c2 { animation: none; opacity: 1; }
+  }
+  @media (max-width: 640px) {
+    .route-map-svg { display: none; }
+    .route-list { display: block; }
+  }
+
+  /* ---------- Skill area cards ---------- */
+  .skill-card { border-top: 4px solid var(--skill, var(--color-line)); }
+  .skill-card-head { display: flex; align-items: center; gap: 10px; }
+  .skill-icon-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--skill) 10%, transparent);
+  }
+
+  .home-route {
+    margin: 48px 0 32px;
+  }
+  .home-skill-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 32px;
+  }
+  .home-skill {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
   }
   .home-hero-grid {
     display: grid;
@@ -622,7 +752,8 @@
       grid-template-columns: minmax(0, 1fr);
       gap: 40px;
     }
-    .home-pillar-grid {
+    .home-pillar-grid,
+    .home-skill-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .product-pillar-grid,
@@ -659,6 +790,7 @@
     }
     .product-pillar-grid,
     .home-pillar-grid,
+    .home-skill-grid,
     .level-grid,
     .learning-area-grid,
     .assessment-grid,
