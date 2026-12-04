@@ -12,6 +12,13 @@ const PLATFORM_LINKS = [
   { label: "For teachers", href: "/teacher/classes" },
   { label: "Sign in", href: "/login" },
 ];
+const ABOUT_LINKS = [
+  { label: "About CamPath", href: "/about" },
+  { label: "Cambridge exams", href: "/exams" },
+  { label: "FAQ", href: "/faq" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms of use", href: "/terms" },
+];
 
 export function Footer() {
   return (
@@ -42,6 +49,19 @@ export function Footer() {
             <p className="card-eyebrow mb-3">Platform</p>
             <ul className="footer-link-list">
               {PLATFORM_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-small text-ink-soft">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <p className="card-eyebrow mb-3">About</p>
+            <ul className="footer-link-list">
+              {ABOUT_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="text-small text-ink-soft">
                     {link.label}
