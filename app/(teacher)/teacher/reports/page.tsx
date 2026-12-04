@@ -1,16 +1,14 @@
-import Link from "next/link";
-import { Card } from "@/components/ui/Card";
-
-/** Not built yet — said plainly instead of an empty placeholder. */
+/**
+ * Reports
+ *
+ * PLACEHOLDER — scaffold only, no implementation yet.
+ * Experience Blueprint 2.7.
+ */
 export default function Page() {
   return (
-    <main className="max-w-xl mx-auto px-6 py-24">
-      <p className="text-caption mb-3">Teacher area</p>
-      <h1 className="text-h1 mb-6">Reports</h1>
-      <Card className="mb-6">
-        <p className="text-body">Exportable class reports aren't built yet. Each class page already shows every student's progress, skill mastery and assignment completion.</p>
-      </Card>
-      <Link href="/teacher/classes" className="text-small underline">Back to your classes</Link>
+    <main className="max-w-3xl mx-auto px-6 py-16">
+      <p className="text-caption mb-2">Scaffold placeholder</p>
+      <h1 className="text-h1">Reports</h1>
     </main>
   );
 }

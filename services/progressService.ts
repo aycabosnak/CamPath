@@ -15,7 +15,6 @@
  * one place completion is recorded.
  */
 import type { Skill } from "@/components/types";
-import { STORAGE_KEYS } from "@/constants/storageKeys";
 
 export interface LessonCompletionRecord {
   completedAt: string; // ISO timestamp
@@ -60,12 +59,9 @@ export interface ProgressState {
   studyTimeMinutes: number;
   studyDates: string[];
   masteryOverrides: Partial<Record<Skill, number>>;
-  /** When each mastery value was last set (ISO). Lets account sync
-   *  resolve two devices' values by "latest wins". */
-  masteryUpdatedAt: Partial<Record<Skill, string>>;
 }
 
-const STORAGE_KEY = STORAGE_KEYS.progress;
+const STORAGE_KEY = "campath_progress_state";
 
 const DEFAULT_STATE: ProgressState = {
   completions: {},
@@ -76,7 +72,6 @@ const DEFAULT_STATE: ProgressState = {
   studyTimeMinutes: 0,
   studyDates: [],
   masteryOverrides: {},
-  masteryUpdatedAt: {},
 };
 
 function todayIso(): string {
@@ -115,24 +110,9 @@ function readState(): ProgressState {
   }
 }
 
-/** Fired after every local progress change — services/syncService.ts
- *  listens for it to push changes to the learner's account. */
-export const PROGRESS_CHANGED_EVENT = "campath:progress-changed";
-
 function writeState(state: ProgressState): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  window.dispatchEvent(new Event(PROGRESS_CHANGED_EVENT));
-}
-
-/**
- * Replaces the whole local state with the account's merged state after
- * a sync. Deliberately does NOT fire PROGRESS_CHANGED_EVENT — that
- * would trigger another sync of data the server just sent.
- */
-export function replaceProgressState(state: ProgressState): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...DEFAULT_STATE, ...state }));
 }
 
 function markStudyDayActive(state: ProgressState): ProgressState {
@@ -244,9 +224,10 @@ export function getCurriculumLessonCompletion(lessonId: string): LessonCompletio
 /**
  * `skillBreakdown`, when provided, writes directly into the SAME
  * masteryOverrides field Practice Weakest Skill already uses — no
- * second mastery concept was introduced. Unlike Practice's "bump by
- * 40" heuristic, a Progress Check is a real, deliberate assessment,
- * so it SETS the measured percentage rather than nudging toward it.
+ * second mastery concept was introduced. Unlike Practice (which
+ * blends session accuracy toward the current value), a Progress
+ * Check is a real, deliberate assessment, so it SETS the measured
+ * percentage rather than moving toward it.
  */
 /**
  * Records that a Mixed Test was attempted — sequencing signal only.
@@ -297,12 +278,9 @@ export function recordProgressCheck(
   };
 
   if (skillBreakdown) {
-    const now = new Date().toISOString();
-    const stamps = Object.fromEntries(Object.keys(skillBreakdown).map((s) => [s, now]));
     state = {
       ...state,
       masteryOverrides: { ...state.masteryOverrides, ...skillBreakdown },
-      masteryUpdatedAt: { ...state.masteryUpdatedAt, ...stamps },
     };
   }
 
@@ -331,17 +309,34 @@ export function getMilestones(): MilestoneRecord[] {
 }
 
 /**
- * Prototype heuristic for "completing a practice session" — see
- * previous sprint's note: once real Practice exercises exist, this
- * should be driven by actual attempt results, not a fixed bump.
+ * Records a real practice session. Unlike Progress Check (which SETS
+ * measured mastery from its own questions), a short drill only MOVES
+ * mastery toward the session accuracy — a 3–5 question set should not
+ * overwrite Placement or Progress Check data. Performance can lower
+ * mastery as well as raise it; there is no guaranteed bump.
  */
-export function recordPracticeSession(skill: Skill, currentPercentage: number, bump = 40): ProgressState {
+const PRACTICE_BLEND = 0.35;
+
+export function recordPracticeSession(
+  skill: Skill,
+  currentPercentage: number,
+  sessionPercentage: number,
+  minutesSpent = 0
+): ProgressState {
   let state = readState();
-  const newValue = Math.min(100, currentPercentage + bump);
+  // Prefer the stored override when one exists so a second session
+  // cannot blend from a stale Placement/UI percentage after the first
+  // write. The page still passes currentPercentage for the first-ever
+  // practice of a skill (no override yet).
+  const baseline = state.masteryOverrides[skill] ?? currentPercentage;
+  const blended = Math.round(
+    baseline + (sessionPercentage - baseline) * PRACTICE_BLEND
+  );
+  const newValue = Math.max(0, Math.min(100, blended));
   state = {
     ...state,
     masteryOverrides: { ...state.masteryOverrides, [skill]: newValue },
-    masteryUpdatedAt: { ...state.masteryUpdatedAt, [skill]: new Date().toISOString() },
+    studyTimeMinutes: state.studyTimeMinutes + Math.max(0, minutesSpent),
   };
   state = markStudyDayActive(state);
   writeState(state);

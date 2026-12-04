@@ -1,92 +1,46 @@
-/**
- * lib/api-client/teacher.ts
- *
- * Typed calls to the teacher API (backend TeacherController). The API
- * enforces the teacher role and class ownership on every call — the
- * client-side role check in TeacherGate only decides what to render.
- */
+/** lib/api-client/teacher.ts — See API doc 4.7. Every function here
+ *  assumes the caller already has role === "teacher"; middleware.ts
+ *  is the enforcement point, not this file. */
 import { apiRequest } from "./index";
-import type { SyncResult } from "./progress";
+import type { Class, Assignment } from "@/types/entities";
 
-export type AssignmentTargetType = "lesson" | "mixed_test" | "progress_check";
-
-export interface ClassSummary {
-  id: string;
-  name: string;
-  inviteCode: string;
-  studentCount: number;
-  assignmentCount: number;
-  createdAt: string;
+export function getMyClasses() {
+  return apiRequest<Class[]>("/teacher/classes");
 }
 
-export interface TeacherAssignment {
-  id: string;
-  targetType: AssignmentTargetType;
-  targetKey: string;
-  levelSlug: string;
-  title: string;
-  dueDate: string | null;
-  createdAt: string;
-  completedCount: number;
-  studentCount: number;
+export function createClass(name: string) {
+  return apiRequest<Class>("/teacher/classes", { method: "POST", body: { name } });
 }
 
-export interface StudentSummary {
-  id: string;
-  displayName: string;
-  email: string;
-  joinedAt: string;
-  placementCefr: string | null;
-  lessonsCompleted: number;
-  lastStudyDay: string | null;
-  mastery: Record<string, number>;
-  assignmentsCompleted: number;
+export function getClassHeatmap(classId: string) {
+  return apiRequest<unknown>(`/teacher/classes/${classId}/heatmap`);
 }
 
-export interface ClassDetail {
-  id: string;
-  name: string;
-  inviteCode: string;
-  createdAt: string;
-  students: StudentSummary[];
-  assignments: TeacherAssignment[];
+export function inviteStudent(classId: string, email?: string) {
+  return apiRequest<{ invite_code: string }>(`/teacher/classes/${classId}/invite`, {
+    method: "POST",
+    body: { email },
+  });
 }
 
-export interface StudentDetail {
-  student: StudentSummary;
-  progress: SyncResult;
-  assignments: TeacherAssignment[];
+export function getClassStudents(classId: string) {
+  return apiRequest<unknown[]>(`/teacher/classes/${classId}/students`);
 }
 
-export interface NewAssignment {
-  targetType: AssignmentTargetType;
-  targetKey: string;
-  levelSlug: string;
-  title: string;
-  dueDate: string | null;
+export function getStudentProgress(classId: string, studentId: string) {
+  return apiRequest<unknown>(`/teacher/classes/${classId}/students/${studentId}`);
 }
 
-export const getMyClasses = () => apiRequest<ClassSummary[]>("/teacher/classes");
+export function createAssignment(
+  classId: string,
+  payload: Pick<Assignment, "target_type" | "target_id" | "due_date"> & { student_ids?: string[] }
+) {
+  return apiRequest<Assignment>(`/teacher/classes/${classId}/assignments`, {
+    method: "POST",
+    body: payload,
+  });
+}
 
-export const createClass = (name: string) =>
-  apiRequest<ClassSummary>("/teacher/classes", { method: "POST", body: { name } });
-
-export const getClass = (classId: string) => apiRequest<ClassDetail>(`/teacher/classes/${classId}`);
-
-export const renameClass = (classId: string, name: string) =>
-  apiRequest<void>(`/teacher/classes/${classId}`, { method: "PATCH", body: { name } });
-
-export const deleteClass = (classId: string) =>
-  apiRequest<void>(`/teacher/classes/${classId}`, { method: "DELETE" });
-
-export const getStudent = (classId: string, studentId: string) =>
-  apiRequest<StudentDetail>(`/teacher/classes/${classId}/students/${studentId}`);
-
-export const removeStudent = (classId: string, studentId: string) =>
-  apiRequest<void>(`/teacher/classes/${classId}/students/${studentId}`, { method: "DELETE" });
-
-export const createAssignment = (classId: string, a: NewAssignment) =>
-  apiRequest<TeacherAssignment>(`/teacher/classes/${classId}/assignments`, { method: "POST", body: a });
-
-export const deleteAssignment = (classId: string, assignmentId: string) =>
-  apiRequest<void>(`/teacher/classes/${classId}/assignments/${assignmentId}`, { method: "DELETE" });
+export function getAssignments(classId: string) {
+  return apiRequest<Assignment[]>(`/teacher/classes/${classId}/assignments`);
+}

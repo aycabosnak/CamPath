@@ -1,6 +1,14 @@
-import { redirect } from "next/navigation";
-
-/** Assignments are managed per class, on the class page. */
+/**
+ * Assignment List
+ *
+ * PLACEHOLDER — scaffold only, no implementation yet.
+ * Experience Blueprint 2.4.
+ */
 export default function Page() {
-  redirect("/teacher/classes");
+  return (
+    <main className="max-w-3xl mx-auto px-6 py-16">
+      <p className="text-caption mb-2">Scaffold placeholder</p>
+      <h1 className="text-h1">Assignment List</h1>
+    </main>
+  );
 }

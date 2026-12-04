@@ -23,12 +23,9 @@ export type AnalyticsEventName =
   | "lesson_started"
   | "lesson_completed"
   | "practice_started"
+  | "practice_completed"
   | "test_started"
-  | "test_completed"
-  | "signup"
-  | "login"
-  | "logout"
-  | "progress_synced";
+  | "test_completed";
 
 export interface AnalyticsEvent {
   event: AnalyticsEventName;
@@ -36,9 +33,7 @@ export interface AnalyticsEvent {
   payload?: Record<string, unknown>;
 }
 
-import { STORAGE_KEYS } from "@/constants/storageKeys";
-
-const STORAGE_KEY = STORAGE_KEYS.analytics;
+const STORAGE_KEY = "campath_analytics_events";
 
 export function trackEvent(event: AnalyticsEventName, payload?: Record<string, unknown>): void {
   const entry: AnalyticsEvent = {

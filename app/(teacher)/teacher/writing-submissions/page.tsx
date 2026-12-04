@@ -1,16 +1,14 @@
-import Link from "next/link";
-import { Card } from "@/components/ui/Card";
-
-/** Not built yet — said plainly instead of an empty placeholder. */
+/**
+ * Writing Feedback Queue
+ *
+ * PLACEHOLDER — scaffold only, no implementation yet.
+ * Experience Blueprint 2.6. Manual rubric-based feedback (AI feedback is Phase 2).
+ */
 export default function Page() {
   return (
-    <main className="max-w-xl mx-auto px-6 py-24">
-      <p className="text-caption mb-3">Teacher area</p>
-      <h1 className="text-h1 mb-6">Writing Submissions</h1>
-      <Card className="mb-6">
-        <p className="text-body">Reviewing students' writing isn't built yet — CamPath doesn't collect free writing submissions so far.</p>
-      </Card>
-      <Link href="/teacher/classes" className="text-small underline">Back to your classes</Link>
+    <main className="max-w-3xl mx-auto px-6 py-16">
+      <p className="text-caption mb-2">Scaffold placeholder</p>
+      <h1 className="text-h1">Writing Feedback Queue</h1>
     </main>
   );
 }

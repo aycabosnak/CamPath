@@ -11,11 +11,3 @@
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
-
-/**
- * For calendar dates without a time ("2026-12-20", e.g. a due date).
- * Parsed at local noon so no time zone can shift it to the day before.
- */
-export function formatDay(isoDate: string): string {
-  return new Date(`${isoDate}T12:00:00`).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
-}

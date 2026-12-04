@@ -5,10 +5,6 @@
  * lib/mock-data/unitLessons.ts (which powers the CamPath-Stage-based
  * Study Path unit-1/2/3 pages and is NOT touched by this sprint).
  *
- * B2 Pre-Advanced and C1 Advanced added (2026-11) on the same
- * 4-lesson template, audited against the Governing Rule and the
- * Reading Passage Rule before release (see docs/AssessmentDesign.md).
- *
  * UX review follow-up: every lesson now has 3 guided questions
  * (was 1) — enough to give an honest signal of understanding without
  * turning a short lesson into a long one. All new questions reinforce
@@ -17,9 +13,6 @@
  */
 import type { UnitQuestion } from "@/lib/mock-data/unitLessons";
 import type { Skill } from "@/components/types";
-import type { AudioLine } from "@/services/speechService";
-import type { SpeakingPrompt } from "@/components/audio/SpeakingPractice";
-import { AUDIO_LESSONS } from "@/lib/mock-data/audioLessons";
 
 export interface CurriculumLesson {
   id: string;
@@ -31,12 +24,6 @@ export interface CurriculumLesson {
   introList?: string[];
   passage?: string;
   examples?: string[];
-  /** Listening lessons: spoken with browser TTS, transcript hidden
-   *  until an answer is checked. */
-  audioScript?: AudioLine[];
-  /** Speaking lessons: Listen & Repeat prompts. Speaking lessons have
-   *  no multiple-choice `questions` (empty array). */
-  speakingPrompts?: SpeakingPrompt[];
   questions: UnitQuestion[];
   completionMessage: string;
 }
@@ -359,39 +346,45 @@ export const CURRICULUM_LESSONS: Record<string, CurriculumLesson[]> = {
       ],
       questions: [
         {
-          prompt: "Choose the correct sentence.",
+          prompt:
+            "The outdoor concert will move indoors if the weather changes. Which sentence correctly describes that plan?",
           options: [
-            "If it will rain, we will stay home.",
-            "If it rains, we will stay home.",
-            "If it rain, we stay home.",
-            "If it raining, we will stay home.",
+            "If it rains, the concert will move indoors.",
+            "If it will rain, the concert moves indoors.",
+            "If it rained, the concert will move indoors.",
+            "If it rains, the concert would have moved indoors.",
           ],
-          correctAnswer: "If it rains, we will stay home.",
-          reviewFeedback: "Review this concept — the if-clause uses present simple, not 'will'.",
+          correctAnswer: "If it rains, the concert will move indoors.",
+          reviewFeedback:
+            "Review this concept — a real future possibility uses present simple after 'if' and 'will' in the result.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct sentence.",
+          prompt:
+            "Emma must catch the 8:45 bus to reach an interview on time. Which sentence describes the likely result if she misses it?",
           options: [
-            "If she misses the bus, she will be late.",
-            "If she will miss the bus, she will be late.",
-            "If she missed the bus, she will be late.",
-            "If she misses the bus, she would be late.",
+            "If she misses the bus, she will be late for the interview.",
+            "If she will miss the bus, she is late for the interview.",
+            "If she missed the bus, she will be late for the interview.",
+            "If she misses the bus, she would have been late for the interview.",
           ],
-          correctAnswer: "If she misses the bus, she will be late.",
-          reviewFeedback: "Review this concept — keep present simple in the if-clause and 'will' only in the result clause.",
+          correctAnswer: "If she misses the bus, she will be late for the interview.",
+          reviewFeedback:
+            "Review this concept — a likely future result uses present simple in the if-clause and 'will' in the result.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct sentence.",
+          prompt:
+            "Your team can submit the proposal today, but only if the final figures arrive. Which sentence expresses that condition correctly?",
           options: [
-            "We will go for a walk if it is sunny later.",
-            "We go will for a walk if it is sunny later.",
-            "We will go for a walk if it will be sunny later.",
-            "We would go for a walk if it is sunny later.",
+            "We will submit the proposal if the figures arrive today.",
+            "We submit the proposal if the figures will arrive today.",
+            "We would submit the proposal if the figures arrived yesterday.",
+            "We will have submitted the proposal if the figures arrived today.",
           ],
-          correctAnswer: "We will go for a walk if it is sunny later.",
-          reviewFeedback: "Review this concept — the result clause can come first, but the rule stays the same: present simple + will.",
+          correctAnswer: "We will submit the proposal if the figures arrive today.",
+          reviewFeedback:
+            "Review this concept — the result clause can come first, but a likely future condition still uses 'will' + present simple.",
           successFeedback: "Well done — that's correct.",
         },
       ],
@@ -411,24 +404,28 @@ export const CURRICULUM_LESSONS: Record<string, CurriculumLesson[]> = {
       ],
       questions: [
         {
-          prompt: "Choose the word that best completes the sentence: \"I ___ study medicine next year.\"",
-          options: ["intend to", "intending", "intends", "intended"],
-          correctAnswer: "intend to",
-          reviewFeedback: "Review this concept — 'intend to' is followed by the base verb after 'I'.",
+          prompt:
+            "The team has drafted a schedule and requested funding. Complete its announcement: 'We ___ launch the new course in September, subject to final approval.'",
+          options: ["plan to", "look forward to", "intends to", "planning"],
+          correctAnswer: "plan to",
+          reviewFeedback:
+            "Review this concept — 'plan to' + base verb describes an intended action; the approval condition shows it is not certain yet.",
           successFeedback: "Well done — that's correct.",
         },
         {
           prompt: "Choose the correct phrase: 'We ___ visiting my parents this weekend.'",
-          options: ["look forward to", "intend", "aim", "plan"],
+          options: ["look forward to", "intend to", "aim to", "plan to"],
           correctAnswer: "look forward to",
           reviewFeedback: "Review this concept — 'look forward to' is followed by a gerund (-ing form).",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct phrase: 'She ___ to improve her English this year.'",
-          options: ["aims", "aim", "aiming", "aimed"],
-          correctAnswer: "aims",
-          reviewFeedback: "Review this concept — with 'she', the verb needs an -s: 'aims to'.",
+          prompt:
+            "Mina has bought her ticket and arranged accommodation. Which phrase best completes the sentence: 'She ___ study in Dublin next term.'",
+          options: ["is going to", "looks forward to", "intends", "aim"],
+          correctAnswer: "is going to",
+          reviewFeedback:
+            "Review this concept — 'be going to' expresses an intention supported by plans already made.",
           successFeedback: "Well done — that's correct.",
         },
       ],
@@ -491,17 +488,33 @@ export const CURRICULUM_LESSONS: Record<string, CurriculumLesson[]> = {
       ],
       questions: [
         {
-          prompt: "You're writing a formal opinion essay. Which phrase fits best?",
-          options: ["In my opinion,", "I think,", "I guess,", "You know,"],
-          correctAnswer: "In my opinion,",
-          reviewFeedback: "Review this concept — 'I think', 'I guess', and 'You know' are all too conversational for formal writing; 'In my opinion' is the standard formal opener.",
+          prompt:
+            "You are opening a formal essay about remote learning. Which sentence presents a measured personal position?",
+          options: [
+            "In my opinion, remote learning can be effective when it is well structured.",
+            "Remote learning is obviously the only effective approach.",
+            "Everyone agrees that remote learning always works.",
+            "I guess remote learning is sort of fine.",
+          ],
+          correctAnswer:
+            "In my opinion, remote learning can be effective when it is well structured.",
+          reviewFeedback:
+            "Review this concept — 'In my opinion' marks a personal view, while 'can' and the condition avoid an unsupported absolute claim.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Which phrase is most appropriate for a formal opinion piece?",
-          options: ["From my point of view,", "If you ask me,", "Honestly,", "Whatever,"],
-          correctAnswer: "From my point of view,",
-          reviewFeedback: "Review this concept — 'If you ask me', 'Honestly', and 'Whatever' are casual spoken phrases, not formal writing openers.",
+          prompt:
+            "A report has presented mixed evidence about longer school days. Which sentence introduces your own view appropriately?",
+          options: [
+            "From my point of view, the evidence does not yet justify a permanent change.",
+            "The evidence definitely proves the change is a bad idea.",
+            "If you ask me, the whole plan is pretty pointless.",
+            "Everyone knows longer days can never work.",
+          ],
+          correctAnswer:
+            "From my point of view, the evidence does not yet justify a permanent change.",
+          reviewFeedback:
+            "Review this concept — the selected sentence marks a personal view and responds to the evidence without using casual or absolute language.",
           successFeedback: "Well done — that's correct.",
         },
         {
@@ -537,31 +550,36 @@ export const CURRICULUM_LESSONS: Record<string, CurriculumLesson[]> = {
       ],
       questions: [
         {
-          prompt: "Choose the correct sentence.",
+          prompt:
+            "The path is still wet and the maintenance team has not finished. Which sentence best emphasises the ongoing activity?",
           options: [
-            "I have been study English for three years.",
-            "I have been studying English for three years.",
-            "I has been studying English for three years.",
-            "I am been studying English for three years.",
+            "They have repaired the path.",
+            "They have been repairing the path since early morning.",
+            "They repaired the path every morning.",
+            "They had repaired the path before early morning.",
           ],
-          correctAnswer: "I have been studying English for three years.",
-          reviewFeedback: "Review this concept — the structure is have/has + been + verb-ing.",
+          correctAnswer: "They have been repairing the path since early morning.",
+          reviewFeedback:
+            "Review this concept — present perfect continuous emphasises an activity continuing over time and supported by present evidence.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct sentence.",
+          prompt:
+            "Lena started working here in 2021 and still works here. Which sentence uses the time expression correctly?",
           options: [
-            "She's been working here since five years.",
-            "She's been working here for five years.",
-            "She's been work here for five years.",
-            "She's working here since five years.",
+            "Lena has been working here since 2021.",
+            "Lena has been working here for 2021.",
+            "Lena worked here since 2021.",
+            "Lena is working here for 2021.",
           ],
-          correctAnswer: "She's been working here for five years.",
-          reviewFeedback: "Review this concept — use 'for' with a period of time (five years) and 'since' with a starting point (2019, Monday).",
+          correctAnswer: "Lena has been working here since 2021.",
+          reviewFeedback:
+            "Review this concept — use 'since' with a starting point such as 2021; use 'for' with a duration.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct question.",
+          prompt:
+            "A colleague says she began learning English in 2022 and still studies every week. Which question asks about the duration?",
           options: [
             "How long have you been learning English?",
             "How long you have been learning English?",
@@ -589,24 +607,30 @@ export const CURRICULUM_LESSONS: Record<string, CurriculumLesson[]> = {
       ],
       questions: [
         {
-          prompt: "Choose the correct word: 'Wind and solar power are examples of ___ energy.'",
-          options: ["renewable", "polluted", "recycled", "upgraded"],
+          prompt:
+            "The town wants to reduce its dependence on coal, so it plans to invest in ___ energy from wind and sunlight.",
+          options: ["renewable", "disposable", "artificial", "recycled"],
           correctAnswer: "renewable",
-          reviewFeedback: "Review this concept — 'renewable energy' comes from sources that don't run out, like wind and sun.",
+          reviewFeedback:
+            "Review this concept — wind and sunlight are naturally replenished, so the established collocation is 'renewable energy'.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct word: 'Car exhaust is a major cause of air ___ in cities.'",
-          options: ["pollution", "recycling", "upgrade", "device"],
+          prompt:
+            "The river is unsafe because waste from nearby factories has caused serious ___.",
+          options: ["pollution", "renewal", "recycling", "technology"],
           correctAnswer: "pollution",
-          reviewFeedback: "Review this concept — 'pollution' describes harmful substances released into the air or environment.",
+          reviewFeedback:
+            "Review this concept — 'pollution' is environmental harm caused by waste or other harmful substances.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct word: 'I need to ___ my phone; the battery barely lasts a day.'",
-          options: ["upgrade", "recycle", "pollute", "renew"],
-          correctAnswer: "upgrade",
-          reviewFeedback: "Review this concept — 'upgrade' means replacing something with a newer, better version.",
+          prompt:
+            "These glass bottles are clean and reusable, so please ___ them instead of putting them in general waste.",
+          options: ["recycle", "upgrade", "pollute", "replace"],
+          correctAnswer: "recycle",
+          reviewFeedback:
+            "Review this concept — to 'recycle' an item is to process its material so it can be used again.",
           successFeedback: "Well done — that's correct.",
         },
       ],
@@ -622,39 +646,42 @@ export const CURRICULUM_LESSONS: Record<string, CurriculumLesson[]> = {
         "A growing number of city councils are introducing charges for plastic bags in supermarkets. Supporters argue that the policy has already reduced plastic waste significantly, while some shoppers complain that it simply shifts the cost onto customers without solving the bigger problem of packaging waste overall.",
       questions: [
         {
-          prompt: "According to the text, what have supporters of the charge noticed?",
+          prompt: "What is the main reasoning used by supporters of the charge?",
           options: [
-            "Plastic waste has increased.",
-            "Plastic waste has been significantly reduced.",
-            "Shoppers are happy about the cost.",
-            "Packaging waste has disappeared completely.",
+            "Charging for bags appears to discourage some plastic use.",
+            "The charge removes every kind of packaging waste.",
+            "Customers prefer paying more for their shopping.",
+            "Supermarkets no longer sell packaged products.",
           ],
-          correctAnswer: "Plastic waste has been significantly reduced.",
-          reviewFeedback: "Review this concept — the text states supporters say the policy 'has already reduced plastic waste significantly'.",
+          correctAnswer: "Charging for bags appears to discourage some plastic use.",
+          reviewFeedback:
+            "Review this concept — supporters connect the charge with a significant reduction in plastic waste, implying changed behaviour.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "What do the shoppers who complain seem to think about the policy?",
+          prompt: "Which assumption is behind the shoppers' criticism?",
           options: [
-            "It fully solves the packaging problem.",
-            "It only shifts cost without solving the wider issue.",
-            "It has no effect on cost at all.",
-            "It should be more expensive.",
+            "A useful policy should address packaging waste more broadly, not only bag use.",
+            "Plastic bags are the only source of packaging waste.",
+            "Customers should pay more whenever waste falls.",
+            "Supermarkets have already removed all packaging.",
           ],
-          correctAnswer: "It only shifts cost without solving the wider issue.",
-          reviewFeedback: "Review this concept — the complaint is that it 'shifts the cost... without solving the bigger problem'.",
+          correctAnswer: "A useful policy should address packaging waste more broadly, not only bag use.",
+          reviewFeedback:
+            "Review this concept — their complaint assumes success should be judged against the wider packaging problem, not bag use alone.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "What can be concluded about opinions on this policy?",
+          prompt: "How does the writer organise the paragraph?",
           options: [
-            "Everyone agrees it is a success.",
-            "Opinions are divided between supporters and critics.",
-            "No one has an opinion on it.",
-            "The policy has been cancelled.",
+            "By reporting a claimed benefit and then a limitation raised by critics",
+            "By proving that one side is dishonest",
+            "By listing instructions for shoppers",
+            "By describing events in chronological order",
           ],
-          correctAnswer: "Opinions are divided between supporters and critics.",
-          reviewFeedback: "Review this concept — the text presents two contrasting viewpoints, signalling a divided opinion, not consensus.",
+          correctAnswer: "By reporting a claimed benefit and then a limitation raised by critics",
+          reviewFeedback:
+            "Review this concept — the paragraph first gives supporters' evidence, then contrasts it with a broader criticism.",
           successFeedback: "Well done — that's correct.",
         },
       ],
@@ -675,447 +702,700 @@ export const CURRICULUM_LESSONS: Record<string, CurriculumLesson[]> = {
       ],
       questions: [
         {
-          prompt: "Which phrase correctly introduces the first side of an argument?",
-          options: ["On the one hand,", "In conclusion,", "Finally,", "As a result,"],
-          correctAnswer: "On the one hand,",
-          reviewFeedback: "Review this concept — 'On the one hand' opens the first viewpoint, before contrasting it later.",
+          prompt:
+            "Complete the opening of a balanced paragraph: '___, working from home can reduce commuting time. On the other hand, some employees feel isolated.'",
+          options: ["On the one hand", "As a result", "In conclusion", "For example"],
+          correctAnswer: "On the one hand",
+          reviewFeedback:
+            "Review this concept — 'On the one hand' introduces the first viewpoint before 'On the other hand' presents the contrast.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Which phrase correctly introduces the opposing side?",
-          options: ["On the other hand,", "Firstly,", "For example,", "In my opinion,"],
+          prompt:
+            "Which phrase best completes the contrast? 'Online courses are flexible. ___, learners may receive less immediate support.'",
+          options: ["On the other hand,", "For this reason,", "For example,", "Similarly,"],
           correctAnswer: "On the other hand,",
-          reviewFeedback: "Review this concept — 'On the other hand' signals a contrasting viewpoint to the one just given.",
+          reviewFeedback:
+            "Review this concept — the second sentence introduces a drawback that contrasts with the stated benefit.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Which sentence is an appropriate essay conclusion?",
+          prompt:
+            "An essay has considered both the convenience of online services and the risk of excluding some users. Which sentence concludes it most effectively?",
           options: [
-            "In conclusion, I believe the benefits outweigh the drawbacks.",
-            "On the one hand, this is a big issue.",
-            "For example, many people use phones daily.",
-            "On the other hand, some people disagree.",
+            "In conclusion, the benefits appear to outweigh the drawbacks, provided offline support remains available.",
+            "In conclusion, convenience is the only issue that matters.",
+            "On the other hand, some users need support.",
+            "For example, many people use online services.",
           ],
-          correctAnswer: "In conclusion, I believe the benefits outweigh the drawbacks.",
-          reviewFeedback: "Review this concept — a conclusion should summarise your overall view after presenting both sides.",
+          correctAnswer:
+            "In conclusion, the benefits appear to outweigh the drawbacks, provided offline support remains available.",
+          reviewFeedback:
+            "Review this concept — an effective conclusion weighs both sides and gives a qualified overall judgement.",
           successFeedback: "Well done — that's correct.",
         },
       ],
       completionMessage: "You can now structure a basic for-and-against essay with a clear conclusion.",
     },
   ],
-  // ---------------------------------------------------------------
-  // B2 Pre-Advanced — built on the A1 → B1+ template, audited for
-  // assessment alignment and passage reuse before release.
-  // ---------------------------------------------------------------
+
   "b2-pre-advanced": [
     {
       id: "b2-grammar-1",
       level: "b2-pre-advanced",
       skill: "grammar",
-      title: "The Passive Voice",
+      title: "Advanced Tense Review",
       introLabel: "Explanation",
       introText:
-        "We use the passive (a form of 'be' + past participle) when the action is more important than who does it, or when we don't know who does it. Only 'be' changes with the tense — the past participle stays the same. Add 'by' + the doer only when that information matters.",
+        "At B2, tense choice depends on meaning, not a single 'correct' timeline. Use the present perfect for a past action with a present result, and the present perfect continuous when you want to emphasise duration or an activity still in progress. Use the past perfect to show that one past event happened before another. In narrative, mix these tenses so the reader can follow what happened first, what was already true, and what is still relevant now.",
       examples: [
-        "Present simple: Coffee is grown in Brazil.",
-        "Past simple: The bridge was built in 1890.",
-        "Present perfect: The museum has been renovated.",
-        "Future: The results will be announced next week.",
-        "With 'by': The novel was written by a teenager.",
+        "I've written the report. (It's finished — here's the result.)",
+        "I've been writing the report all morning. (The activity, and how long it lasted, is the point.)",
+        "By the time the meeting started, she had already left.",
       ],
       questions: [
         {
-          prompt: "Choose the correct passive sentence.",
+          prompt: "Choose the best sentence. The speaker wants to emphasise how long the activity has continued.",
           options: [
-            "The emails are send every morning.",
-            "The emails are sent every morning.",
-            "The emails is sent every morning.",
-            "The emails sent every morning.",
+            "I've read this book.",
+            "I've been reading this book for weeks.",
+            "I had read this book.",
+            "I was reading this book last year.",
           ],
-          correctAnswer: "The emails are sent every morning.",
-          reviewFeedback: "Review this concept — present simple passive is am/is/are + past participle ('sent', not 'send').",
+          correctAnswer: "I've been reading this book for weeks.",
+          reviewFeedback: "Review this concept — present perfect continuous highlights duration of an activity that may still be going on.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct passive sentence.",
+          prompt: "Two past events: first the guests left, then we arrived. Which sentence makes that order clear?",
           options: [
-            "The thief was arrested last night.",
-            "The thief was arrest last night.",
-            "The thief were arrested last night.",
-            "The thief has arrested last night.",
+            "When we arrived, the guests left.",
+            "When we arrived, the guests have left.",
+            "When we arrived, the guests had already left.",
+            "When we arrived, the guests were left.",
           ],
-          correctAnswer: "The thief was arrested last night.",
-          reviewFeedback: "Review this concept — past simple passive is was/were + past participle, and 'thief' is singular, so 'was'.",
+          correctAnswer: "When we arrived, the guests had already left.",
+          reviewFeedback: "Review this concept — past perfect marks the earlier of two past events.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct passive sentence.",
+          prompt: "Which sentence treats the past action mainly as a present result?",
           options: [
-            "Your order has been dispatched.",
-            "Your order has dispatched.",
-            "Your order have been dispatched.",
-            "Your order has been dispatch.",
+            "I've lost my keys, so I can't get in.",
+            "I've been losing my keys all week, which is annoying.",
+            "I had lost my keys before I moved house.",
+            "I was losing my keys when you called.",
           ],
-          correctAnswer: "Your order has been dispatched.",
-          reviewFeedback: "Review this concept — present perfect passive is has/have + been + past participle.",
+          correctAnswer: "I've lost my keys, so I can't get in.",
+          reviewFeedback: "Review this concept — present perfect simple often presents a finished action through its present consequence.",
           successFeedback: "Well done — that's correct.",
         },
       ],
-      completionMessage: "You can now describe processes and events by focusing on the action, not the person who did it.",
+      completionMessage: "You can now choose between perfect simple, perfect continuous, and past perfect according to meaning.",
+    },
+    {
+      id: "b2-grammar-2",
+      level: "b2-pre-advanced",
+      skill: "grammar",
+      title: "Modals and Degrees of Certainty",
+      introLabel: "Explanation",
+      introText:
+        "Modal verbs show how sure we are, not only what is possible. Must expresses a strong conclusion from evidence. Might, may, and could express a real possibility. Can't (or couldn't) rejects an idea as very unlikely. For past deductions, add have + past participle: must have, might have, can't have. Choose the modal to match the strength of the evidence, not to sound dramatic.",
+      examples: [
+        "The lights are on — she must be at home.",
+        "He isn't answering. He might be in a meeting.",
+        "She can't have forgotten — she confirmed yesterday.",
+      ],
+      questions: [
+        {
+          prompt: "The restaurant is closed and the chairs are on the tables. Which is the strongest conclusion?",
+          options: [
+            "They might be closed for the evening.",
+            "They must have already closed.",
+            "They could close later.",
+            "They can't be a restaurant.",
+          ],
+          correctAnswer: "They must have already closed.",
+          reviewFeedback: "Review this concept — 'must have' is a confident deduction about the past based on clear evidence.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "You see a colleague's coat, but you are not sure they are in the building. Which modal fits?",
+          options: [
+            "They must be here — there is no other possibility.",
+            "They can't be here — the coat proves nothing.",
+            "They might be here — the coat is only a clue.",
+            "They must have been here tomorrow.",
+          ],
+          correctAnswer: "They might be here — the coat is only a clue.",
+          reviewFeedback: "Review this concept — 'might' is appropriate when the evidence is incomplete.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "Tom is a strict vegetarian. Someone says he ordered a steak. Which response is most accurate?",
+          options: [
+            "He must have ordered it.",
+            "He might have ordered it, so it is certain.",
+            "He can't have ordered it.",
+            "He must order it every day.",
+          ],
+          correctAnswer: "He can't have ordered it.",
+          reviewFeedback: "Review this concept — 'can't have' rejects a past claim that conflicts with what we know.",
+          successFeedback: "Well done — that's correct.",
+        },
+      ],
+      completionMessage: "You can now express present and past deductions with an appropriate degree of certainty.",
+    },
+    {
+      id: "b2-grammar-3",
+      level: "b2-pre-advanced",
+      skill: "grammar",
+      title: "Conditionals and Hypothetical Meaning",
+      introLabel: "Explanation",
+      introText:
+        "Second conditionals imagine an unlikely or unreal present/future (If + past, would + infinitive). Third conditionals imagine a different past (If + past perfect, would have + past participle). Mixed conditionals combine the two: a past condition with a present result, or a present condition with a past result. Wish / if only follows the same unreal-past pattern. The past tense here does not mean the event is past; it signals that the situation is not real.",
+      examples: [
+        "If I had more time, I would learn Italian. (unreal now)",
+        "If she had left earlier, she would have caught the train. (unreal past)",
+        "If I had taken the job, I would be in Berlin now. (past cause, present result)",
+      ],
+      questions: [
+        {
+          prompt: "Which sentence imagines a different present, not a real plan?",
+          options: [
+            "If it rains tomorrow, we will stay in.",
+            "If I were in charge, I would change the policy.",
+            "If you heat ice, it melts.",
+            "If she arrives first, she will call us.",
+          ],
+          correctAnswer: "If I were in charge, I would change the policy.",
+          reviewFeedback:
+            "Review this concept — second conditional (past + would) marks an unreal or unlikely present.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "The meeting already went badly. Which sentence comments on that past?",
+          options: [
+            "If we prepared more, it would go better.",
+            "If we had prepared more, it would have gone better.",
+            "If we prepare more, it will go better.",
+            "If we were preparing more, it goes better.",
+          ],
+          correctAnswer: "If we had prepared more, it would have gone better.",
+          reviewFeedback: "Review this concept — third conditional looks back at a past that cannot be changed.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt:
+            "The deadline has passed and you did not submit the form. Which sentence expresses regret about that past action?",
+          options: [
+            "If only I had submitted the form on time.",
+            "If only I submit the form on time.",
+            "I wish I will submit the form yesterday.",
+            "If only I would submit the form last week.",
+          ],
+          correctAnswer: "If only I had submitted the form on time.",
+          reviewFeedback:
+            "Review this concept — 'wish' or 'if only' about a past regret uses the past perfect: had + past participle.",
+          successFeedback: "Well done — that's correct.",
+        },
+      ],
+      completionMessage:
+        "You can now describe unreal present situations, alternative pasts, and past regrets with conditionals and 'if only'.",
+    },
+    {
+      id: "b2-grammar-4",
+      level: "b2-pre-advanced",
+      skill: "grammar",
+      title: "Passive and Reporting Structures",
+      introLabel: "Explanation",
+      introText:
+        "The passive (be + past participle) is useful when the action or the result matters more than who did it. Reporting verbs often appear in two impersonal patterns: It is believed that + clause, and Subject + is thought/said to + infinitive. These let you report an idea without naming the source. Have/get something done describes a service you arrange, not an action you do yourself.",
+      examples: [
+        "The results were published last night.",
+        "It is widely believed that the policy will change.",
+        "The minister is said to be considering a U-turn.",
+        "We had the documents translated.",
+      ],
+      questions: [
+        {
+          prompt: "Which sentence reports the same idea impersonally?",
+          options: [
+            "People think the company is expanding.",
+            "It is thought that the company is expanding.",
+            "The company thinks it is expanding.",
+            "Think the company is expanding.",
+          ],
+          correctAnswer: "It is thought that the company is expanding.",
+          reviewFeedback: "Review this concept — 'It is thought that…' is the impersonal reporting pattern.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "Which sentence uses the 'be said to' pattern correctly?",
+          options: [
+            "She is said to have resigned yesterday.",
+            "She is said that she resigned yesterday.",
+            "She said to have resigned yesterday.",
+            "She is saying to resign yesterday.",
+          ],
+          correctAnswer: "She is said to have resigned yesterday.",
+          reviewFeedback: "Review this concept — after 'is said/thought', use to + infinitive (to have + past participle for a past event).",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "Which sentence means you arranged for someone else to repair the roof?",
+          options: [
+            "We repaired the roof ourselves all weekend.",
+            "The roof was repairing.",
+            "We had the roof repaired.",
+            "We have been the roof repaired.",
+          ],
+          correctAnswer: "We had the roof repaired.",
+          reviewFeedback: "Review this concept — 'have something done' means you arrange the service; you do not necessarily do the work.",
+          successFeedback: "Well done — that's correct.",
+        },
+      ],
+      completionMessage: "You can now use passives and impersonal reporting structures to shift focus and report ideas.",
     },
     {
       id: "b2-vocabulary-1",
       level: "b2-pre-advanced",
       skill: "vocabulary",
-      title: "Work & Careers",
-      introLabel: "Useful Vocabulary",
-      introList: [
-        "promotion — a move to a higher position at work",
-        "deadline — the latest time by which something must be finished",
-        "colleague — a person you work with",
-        "resign — to leave your job by choice",
-        "salary — the fixed amount of money you are paid for your job",
-        "flexible hours — being able to choose when you start and finish work",
-      ],
+      title: "Vocabulary in Context",
+      introLabel: "Useful patterns",
+      introText:
+        "B2 vocabulary is less about rare words and more about natural combinations. Collocations (make a decision, raise a concern), phrasal verbs whose meaning depends on context (bring up, come up with), and word families (decide / decision / decisive) all help you sound precise. Guess meaning from the surrounding sentence before you reach for a dictionary.",
+      introList: ["raise a concern", "come up with", "take into account", "widely regarded", "increasingly common"],
       examples: [
-        "She was offered a promotion after only two years.",
-        "We have to meet the deadline by Friday.",
-        "Many people want a job with flexible hours.",
+        "The report raises several concerns about air quality.",
+        "We need to come up with a practical alternative.",
+        "Cost has to be taken into account.",
       ],
       questions: [
         {
-          prompt: "Choose the correct word: 'I can't come out tonight — I have a ___ tomorrow morning and the report isn't finished.'",
-          options: ["deadline", "salary", "promotion", "colleague"],
-          correctAnswer: "deadline",
-          reviewFeedback: "Review this concept — a 'deadline' is the time by which work must be finished.",
+          prompt: "Choose the most natural collocation: 'The manager ___ a number of concerns at the meeting.'",
+          options: ["did", "raised", "made", "put"],
+          correctAnswer: "raised",
+          reviewFeedback: "Review this concept — English typically 'raises' concerns, not 'makes' or 'does' them.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct word: 'My ___ covered my shifts while I was ill.'",
-          options: ["colleague", "deadline", "salary", "promotion"],
-          correctAnswer: "colleague",
-          reviewFeedback: "Review this concept — a 'colleague' is someone you work with.",
+          prompt: "In 'They came up with a new timetable', came up with means:",
+          options: ["arrived physically", "invented or proposed", "cancelled", "complained about"],
+          correctAnswer: "invented or proposed",
+          reviewFeedback: "Review this concept — 'come up with' is a phrasal verb meaning produce an idea or solution.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct word: 'The job pays a good ___, but the commute is very long.'",
-          options: ["salary", "deadline", "colleague", "resign"],
-          correctAnswer: "salary",
-          reviewFeedback: "Review this concept — 'salary' is the fixed amount of money a job pays.",
+          prompt: "Choose the correct word family: 'It was a ___ moment for the team.' (decide)",
+          options: ["decide", "decision", "decisive", "decidedly"],
+          correctAnswer: "decisive",
+          reviewFeedback: "Review this concept — an adjective is needed before 'moment'; 'decisive' means important or determining the result.",
           successFeedback: "Well done — that's correct.",
         },
       ],
-      completionMessage: "You can now talk about jobs, workplaces and career changes using accurate vocabulary.",
+      completionMessage: "You can now use common B2 collocations, phrasal verbs, and word families in context.",
     },
     {
       id: "b2-reading-1",
       level: "b2-pre-advanced",
       skill: "reading",
-      title: "Understanding the Writer's Attitude",
+      title: "Reading and Argument",
       introLabel: "Reading Text",
-      introText:
-        "At B2, you need to understand not only what a writer says, but how they feel about it. Look for opinion words (excellent, disappointing), words that signal a change of view (surprisingly, however, sadly) and the overall balance of positive and negative points.",
       passage:
-        "When the town's old cinema reopened last month after a long renovation, I expected to be disappointed. Surprisingly, the comfortable seats and excellent sound won me over almost immediately. My only real criticism is the ticket price, which seems hard to justify for a small local venue.",
+        "City councils often promote cycle lanes as a simple solution to congestion. The evidence, however, is mixed. In several European cities, dedicated lanes have increased cycling and slightly reduced short car trips — a genuine gain for public health. Critics point out that the same schemes sometimes push remaining traffic onto fewer roads, creating new bottlenecks. The writer of this commentary does not reject cycle lanes; rather, she argues that they work only as part of a wider plan that also limits through-traffic and improves buses. Treating them as a complete answer, she suggests, is politically convenient but incomplete.",
       questions: [
         {
-          prompt: "What did the writer expect before visiting the cinema?",
+          prompt: "What is the writer's main argument?",
           options: [
-            "To be disappointed",
-            "To be impressed",
-            "To pay very little",
-            "To find it closed",
+            "Cycle lanes always fail and should be abandoned.",
+            "Cycle lanes help, but they are not a complete solution on their own.",
+            "Buses are more important than cycling in every city.",
+            "Congestion cannot be reduced by any transport policy.",
           ],
-          correctAnswer: "To be disappointed",
-          reviewFeedback: "Review this concept — the writer says 'I expected to be disappointed' before describing the visit.",
+          correctAnswer: "Cycle lanes help, but they are not a complete solution on their own.",
+          reviewFeedback: "Review this concept — she accepts some benefits, then argues that lanes only work as part of a wider plan.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Which word shows that the writer's view changed?",
-          options: ["Surprisingly", "reopened", "local", "immediately"],
-          correctAnswer: "Surprisingly",
-          reviewFeedback: "Review this concept — 'Surprisingly' signals that the experience was different from what the writer expected.",
+          prompt: "Which detail is used as supporting evidence, not just opinion?",
+          options: [
+            "Cycle lanes are politically convenient.",
+            "In several European cities, lanes increased cycling and reduced some short car trips.",
+            "Critics dislike all cycling schemes.",
+            "Buses should replace cars completely.",
+          ],
+          correctAnswer: "In several European cities, lanes increased cycling and reduced some short car trips.",
+          reviewFeedback: "Review this concept — a reported outcome in several cities is evidence; 'politically convenient' is an evaluation.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "What is the writer's overall attitude to the cinema?",
+          prompt: "How would you describe the writer's attitude to cycle lanes?",
           options: [
-            "Mostly positive, with one reservation",
-            "Completely negative",
-            "Completely neutral",
-            "Positive about the price only",
+            "Unconditionally enthusiastic",
+            "Hostile and dismissive",
+            "Cautiously supportive, with a clear reservation",
+            "Neutral and purely descriptive",
           ],
-          correctAnswer: "Mostly positive, with one reservation",
-          reviewFeedback: "Review this concept — the writer praises the seats and sound, and criticises only the ticket price.",
+          correctAnswer: "Cautiously supportive, with a clear reservation",
+          reviewFeedback: "Review this concept — she does not reject lanes, but she calls a lanes-only policy incomplete.",
           successFeedback: "Well done — that's correct.",
         },
       ],
-      completionMessage: "You can now identify how a writer feels about a topic, not just the facts they mention.",
+      completionMessage: "You can now identify a writer's main argument, evidence, and attitude in a B2 text.",
     },
     {
       id: "b2-writing-1",
       level: "b2-pre-advanced",
       skill: "writing",
-      title: "Linking Devices: Contrast & Addition",
-      introLabel: "Explanation",
+      title: "Formal Reporting and Paraphrase",
+      introLabel: "Writing Focus",
       introText:
-        "Good B2 writing connects ideas clearly. 'Although' is followed by a full clause (subject + verb). 'Despite' is followed by a noun or verb-ing — never a full clause. 'However' starts a new sentence to show contrast, and 'Moreover' starts a new sentence to add a further point. Both are followed by a comma.",
+        "Formal summaries report another source accurately without copying its wording or making the claim stronger. Use impersonal structures such as 'It is believed that...' and 'X is said to...' when the source is general or unnamed. When evidence is limited, verbs such as 'suggest' and modals such as 'may' preserve the original degree of certainty. A controlled paraphrase changes the wording and structure while keeping the people, time, cause, and strength of the claim unchanged.",
       examples: [
-        "Although it was raining, we went for a walk.",
-        "Despite the rain, we went for a walk.",
-        "The plan is cheap. However, it will take a long time.",
-        "The plan is cheap. Moreover, it is easy to organise.",
+        "Experts believe the change will reduce delays. → It is believed that the change will reduce delays.",
+        "Officials say the bridge was damaged in the storm. → The bridge is said to have been damaged in the storm.",
+        "A small survey found a possible benefit. → The survey suggests that the change may be beneficial.",
       ],
       questions: [
         {
-          prompt: "Choose the correct sentence.",
+          prompt:
+            "Source: 'Experts believe the rail extension will reduce journey times.' Which sentence reports the claim most appropriately in a formal summary?",
           options: [
-            "Despite he was tired, he finished the race.",
-            "Although he was tired, he finished the race.",
-            "Although being tired, he finished the race.",
-            "Despite of tired, he finished the race.",
+            "It is believed that the rail extension will reduce journey times.",
+            "The rail extension believes that journeys will reduce.",
+            "Experts are saying the extension definitely fixes every journey.",
+            "It believes the rail extension to reduce journey times.",
           ],
-          correctAnswer: "Although he was tired, he finished the race.",
-          reviewFeedback: "Review this concept — 'Although' is followed by a full clause (he was tired); 'Despite' is not.",
+          correctAnswer: "It is believed that the rail extension will reduce journey times.",
+          reviewFeedback:
+            "Review this concept — 'It is believed that...' reports a general expert claim impersonally without changing its meaning.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct sentence.",
+          prompt:
+            "Source: 'Officials say the bridge was damaged during last night's storm.' Which controlled paraphrase keeps the original time and meaning?",
           options: [
-            "Despite the traffic, we arrived on time.",
-            "Despite the traffic was heavy, we arrived on time.",
-            "Although the traffic, we arrived on time.",
-            "Despite of the traffic, we arrived on time.",
+            "The bridge is said to have been damaged during last night's storm.",
+            "The bridge is said to be damaged every night.",
+            "Officials are damaged by the bridge during the storm.",
+            "The bridge says that last night's storm was damaged.",
           ],
-          correctAnswer: "Despite the traffic, we arrived on time.",
-          reviewFeedback: "Review this concept — 'Despite' is followed by a noun (the traffic), with no 'of' and no full clause.",
+          correctAnswer: "The bridge is said to have been damaged during last night's storm.",
+          reviewFeedback:
+            "Review this concept — 'is said to have been damaged' reports an earlier passive event and preserves the source's past-time meaning.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Complete the text: 'Public transport reduces traffic. ___, it is cheaper than driving.'",
-          options: ["Moreover,", "However,", "Although,", "Despite,"],
-          correctAnswer: "Moreover,",
-          reviewFeedback: "Review this concept — the second sentence adds another advantage, so it needs 'Moreover', not a contrast word.",
+          prompt:
+            "Source: 'A small staff survey found that some employees preferred flexible hours.' Which paraphrase avoids overstating the evidence?",
+          options: [
+            "The survey suggests that flexible hours may be preferred by some employees.",
+            "The survey proves that every employee needs flexible hours.",
+            "Flexible hours are certainly preferred in all workplaces.",
+            "Some employees proved that fixed hours never work.",
+          ],
+          correctAnswer: "The survey suggests that flexible hours may be preferred by some employees.",
+          reviewFeedback:
+            "Review this concept — 'suggests' and 'may' keep the cautious strength and limited scope of a small survey.",
           successFeedback: "Well done — that's correct.",
         },
       ],
-      completionMessage: "You can now link ideas in your writing to show contrast and add supporting points.",
+      completionMessage:
+        "You can now report source claims formally and paraphrase them without changing their meaning or certainty.",
     },
   ],
 
-  // ---------------------------------------------------------------
-  // C1 Advanced — same template; final level before C2 (not built).
-  // ---------------------------------------------------------------
   "c1-advanced": [
     {
       id: "c1-grammar-1",
       level: "c1-advanced",
       skill: "grammar",
-      title: "Inversion for Emphasis",
+      title: "Advanced Grammar and Emphasis",
       introLabel: "Explanation",
       introText:
-        "In formal English, we can start a sentence with a negative or limiting expression — Never, Rarely, Seldom, Not only — for emphasis. When we do, the auxiliary verb comes before the subject, as in a question. If there is no auxiliary, use do / does / did.",
+        "C1 writers often rearrange a sentence to control emphasis. Inversion after negative or limiting adverbials (Rarely had I…, Not only did…) puts the unexpected information first and sounds formal. Cleft sentences (What I find concerning is… / It was the delay that…) pick out one element as the focus. Fronting moves a phrase to the start for contrast. These patterns do not change the facts; they change what the reader notices first.",
       examples: [
-        "Never have I seen such a beautiful view.",
-        "Rarely do we get the chance to travel abroad.",
-        "Seldom has the city looked so empty.",
-        "Not only did she win the race, but she also broke the record.",
+        "Rarely had the committee seen such a detailed proposal.",
+        "What the report fails to explain is the cost to smaller firms.",
+        "Not only did the policy cut emissions, it also improved air quality.",
       ],
       questions: [
         {
-          prompt: "Choose the correct sentence.",
+          prompt: "Which sentence uses inversion after a negative adverbial?",
           options: [
-            "Never I have tasted such delicious food.",
-            "Never have I tasted such delicious food.",
-            "Never I tasted such delicious food.",
-            "Never did I have tasted such delicious food.",
+            "I had rarely seen such confusion.",
+            "Rarely I had seen such confusion.",
+            "Rarely had I seen such confusion.",
+            "I rarely had been seeing such confusion.",
           ],
-          correctAnswer: "Never have I tasted such delicious food.",
-          reviewFeedback: "Review this concept — after 'Never' at the start, the auxiliary comes before the subject: 'have I'.",
+          correctAnswer: "Rarely had I seen such confusion.",
+          reviewFeedback: "Review this concept — after 'rarely/never/not only', invert auxiliary + subject: Rarely had I…",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct sentence.",
+          prompt: "Which cleft sentence best emphasises the cause, not the people?",
           options: [
-            "Rarely she complains about her job.",
-            "Rarely does she complain about her job.",
-            "Rarely does she complains about her job.",
-            "Rarely she does complain about her job.",
+            "The researchers published the findings.",
+            "It was the lack of funding that delayed the findings.",
+            "The findings were delayed, unfortunately.",
+            "What delayed? Funding maybe.",
           ],
-          correctAnswer: "Rarely does she complain about her job.",
-          reviewFeedback: "Review this concept — with no auxiliary, add 'does' before the subject, and the main verb returns to its base form ('complain').",
+          correctAnswer: "It was the lack of funding that delayed the findings.",
+          reviewFeedback: "Review this concept — 'It was X that…' is a cleft that isolates X as the focused element.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct sentence.",
+          prompt: "Choose the most natural C1 emphasis: the speaker wants to stress an additional unexpected result.",
           options: [
-            "Not only he speaks French, but he also speaks Arabic.",
-            "Not only does he speak French, but he also speaks Arabic.",
-            "Not only does he speaks French, but he also speaks Arabic.",
-            "Not only speaks he French, but he also speaks Arabic.",
+            "The scheme saved money. Also it created jobs.",
+            "Not only did the scheme save money, it also created jobs.",
+            "The scheme not only save money, it create jobs.",
+            "Did not only the scheme save money.",
           ],
-          correctAnswer: "Not only does he speak French, but he also speaks Arabic.",
-          reviewFeedback: "Review this concept — 'Not only' needs inversion in the first clause only: 'does he speak'. The second clause stays normal.",
+          correctAnswer: "Not only did the scheme save money, it also created jobs.",
+          reviewFeedback: "Review this concept — 'Not only did…' inverts the first clause and sets up a second, often surprising, point.",
           successFeedback: "Well done — that's correct.",
         },
       ],
-      completionMessage: "You can now add emphasis to formal speech and writing by inverting the subject and verb.",
+      completionMessage: "You can now use inversion and cleft structures to control emphasis in formal English.",
+    },
+    {
+      id: "c1-grammar-2",
+      level: "c1-advanced",
+      skill: "grammar",
+      title: "Hedging and Nuance",
+      introLabel: "Explanation",
+      introText:
+        "Advanced English often avoids absolute claims. Hedging (apparently, arguably, tends to, is likely to, appears to, to some extent, may well) lets you show how strong the evidence is. This is not weakness; it is accuracy. 'The data prove that X' is only appropriate when the proof is genuine. 'The data appear to suggest that X' is fairer when the picture is incomplete. Match the language to the certainty, and the reader will trust you more, not less.",
+      examples: [
+        "The policy appears to have reduced waiting times, though other factors may be involved.",
+        "Younger voters tend to support the change, but the pattern is not uniform.",
+        "The delay may well have been avoidable.",
+      ],
+      questions: [
+        {
+          prompt: "A study shows a possible link, not proof. Which sentence is most appropriately hedged?",
+          options: [
+            "The study proves that screens destroy sleep.",
+            "The study appears to suggest a link between late-night screen use and poorer sleep.",
+            "Screens never affect sleep.",
+            "Everyone knows screens are the only cause.",
+          ],
+          correctAnswer: "The study appears to suggest a link between late-night screen use and poorer sleep.",
+          reviewFeedback: "Review this concept — 'appears to suggest' matches limited evidence; 'proves' overstates it.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "Which hedge best means 'this is a reasonable view, but not the only one'?",
+          options: ["definitely", "arguably", "absolutely", "undoubtedly"],
+          correctAnswer: "arguably",
+          reviewFeedback: "Review this concept — 'arguably' presents a defensible interpretation without shutting down alternatives.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "Choose the sentence that avoids an over-confident claim.",
+          options: [
+            "Remote work is always more productive.",
+            "Remote work tends to raise productivity for some roles, to some extent.",
+            "Remote work never works.",
+            "Remote work will certainly replace offices.",
+          ],
+          correctAnswer: "Remote work tends to raise productivity for some roles, to some extent.",
+          reviewFeedback: "Review this concept — 'tends to' and 'to some extent' limit the claim to what can reasonably be said.",
+          successFeedback: "Well done — that's correct.",
+        },
+      ],
+      completionMessage: "You can now hedge claims so that certainty matches the evidence.",
     },
     {
       id: "c1-vocabulary-1",
       level: "c1-advanced",
       skill: "vocabulary",
-      title: "Idiomatic Expressions",
-      introLabel: "Useful Vocabulary",
-      introList: [
-        "a blessing in disguise — something that seems bad at first but turns out to be good",
-        "on the fence — unable to decide between two options",
-        "cut corners — do something badly or cheaply to save time or money",
-        "the tip of the iceberg — a small, visible part of a much bigger problem",
-        "get the ball rolling — start an activity or process",
-      ],
+      title: "Advanced Vocabulary and Collocation",
+      introLabel: "Useful patterns",
+      introText:
+        "C1 lexical choice is about fit: collocation, connotation, and register. Address a problem is more formal than deal with a problem; a scheme may be ambitious (positive stretch) or unrealistic (criticism). Dependent prepositions (responsible for, consistent with, implications for) are part of the word, not decoration. Prefer a precise familiar word over a rare one used inaccurately.",
+      introList: ["address a problem", "consistent with", "far-reaching implications", "a growing body of evidence", "in practical terms"],
       examples: [
-        "Missing the train was a blessing in disguise — I met my future business partner at the station.",
-        "I'm still on the fence about moving abroad.",
-        "Let's get the ball rolling with a quick introduction from everyone.",
+        "The paper addresses a gap in previous research.",
+        "The new figures are consistent with last year's trend.",
+        "The decision could have far-reaching implications for part-time staff.",
       ],
       questions: [
         {
-          prompt: "Choose the correct expression: 'The builders ___ to finish early, and now the roof leaks.'",
-          options: ["cut corners", "got the ball rolling", "were on the fence", "were a blessing in disguise"],
-          correctAnswer: "cut corners",
-          reviewFeedback: "Review this concept — 'cut corners' means doing something badly to save time or money, which explains the leaking roof.",
+          prompt: "Choose the most appropriate formal collocation: 'The review ___ several weaknesses in the design.'",
+          options: ["says", "addresses", "chats about", "mentions maybe"],
+          correctAnswer: "addresses",
+          reviewFeedback: "Review this concept — in academic/professional English we typically 'address' a problem, gap, or weakness.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the correct expression: 'The complaints we've received are just ___ — many more customers are probably unhappy.'",
-          options: ["the tip of the iceberg", "a blessing in disguise", "on the fence", "cutting corners"],
-          correctAnswer: "the tip of the iceberg",
-          reviewFeedback: "Review this concept — 'the tip of the iceberg' is the small visible part of a much bigger problem.",
+          prompt: "Which word carries a more critical connotation in 'an ___ plan to rebuild the station'?",
+          options: ["ambitious", "unrealistic", "detailed", "practical"],
+          correctAnswer: "unrealistic",
+          reviewFeedback: "Review this concept — 'unrealistic' evaluates the plan as unlikely to succeed; 'ambitious' can still be admiring.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "What does 'I'm on the fence about it' mean?",
-          options: [
-            "I can't decide yet.",
-            "I strongly disagree.",
-            "I have already started it.",
-            "I did it badly.",
-          ],
-          correctAnswer: "I can't decide yet.",
-          reviewFeedback: "Review this concept — being 'on the fence' means being unable to choose between two options.",
+          prompt: "Choose the correct dependent preposition: 'The findings are consistent ___ earlier studies.'",
+          options: ["to", "with", "for", "on"],
+          correctAnswer: "with",
+          reviewFeedback: "Review this concept — the fixed pattern is 'consistent with'.",
           successFeedback: "Well done — that's correct.",
         },
       ],
-      completionMessage: "You can now understand and use common idioms to sound more natural and precise.",
+      completionMessage: "You can now choose C1 vocabulary for collocation, connotation, and register, not just rarity.",
     },
     {
       id: "c1-reading-1",
       level: "c1-advanced",
       skill: "reading",
-      title: "Following an Argument: Claim & Concession",
+      title: "Complex Reading and Inference",
       introLabel: "Reading Text",
-      introText:
-        "C1 texts often accept a point from the other side (a concession) before making their own case (the claim). Concessions are often signalled by 'Admittedly', 'Granted' or 'It is true that', followed by 'yet', 'but' or 'however'. The writer's real position usually comes after the turn.",
       passage:
-        "Admittedly, standardised tests offer a quick way to compare schools. Yet reducing a school's worth to a single score ignores what matters most: whether pupils leave curious, confident and able to think for themselves. Test results should inform our judgements about schools, not replace them.",
+        "The museum's decision to introduce a modest evening ticket has been described, rather hastily, as 'pricing out ordinary visitors'. Attendance data tell a quieter story. Daytime entry remains free, and evening numbers have risen among people who work standard hours — a group previously underserved. What the critics are really objecting to, the director suggests, is not the fee itself but the implication that cultural institutions must never experiment with access. She does not claim the policy is beyond criticism; she asks only that the debate distinguish between a surcharge on a new time slot and a barrier to the core collection. Whether that distinction will persuade local residents is another matter.",
       questions: [
         {
-          prompt: "What is the writer's main claim?",
+          prompt: "What does the writer imply about the phrase 'pricing out ordinary visitors'?",
           options: [
-            "Test results should inform judgements about schools, not replace them.",
-            "Standardised tests should be abolished completely.",
-            "Test scores are the best way to judge a school.",
-            "Schools should stop teaching pupils to think for themselves.",
+            "It is a fair and complete description of the policy.",
+            "It is overstated, given that daytime entry is still free.",
+            "It is the director's own slogan.",
+            "It refers only to tourists.",
           ],
-          correctAnswer: "Test results should inform judgements about schools, not replace them.",
-          reviewFeedback: "Review this concept — the writer's position comes after the turn ('Yet...') and is summed up in the final sentence.",
+          correctAnswer: "It is overstated, given that daytime entry is still free.",
+          reviewFeedback: "Review this concept — 'rather hastily' plus the free daytime fact imply the criticism is too sweeping.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Which point does the writer concede?",
+          prompt: "According to the director, what are critics really reacting to?",
           options: [
-            "Tests offer a quick way to compare schools.",
-            "Pupils leave school curious and confident.",
-            "Test results should replace judgements.",
-            "Schools have no worth.",
+            "The colour of the tickets.",
+            "The idea that institutions should never experiment with access.",
+            "A complete closure of the museum.",
+            "A requirement to book months ahead.",
           ],
-          correctAnswer: "Tests offer a quick way to compare schools.",
-          reviewFeedback: "Review this concept — the concession is the point introduced by 'Admittedly', which the writer accepts before disagreeing.",
+          correctAnswer: "The idea that institutions should never experiment with access.",
+          reviewFeedback: "Review this concept — the text says the objection is to the implication that institutions must never experiment.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "What is the function of the word 'Yet' in the text?",
+          prompt: "The final sentence ('Whether that distinction will persuade…') mainly functions to:",
           options: [
-            "It turns from the concession to the writer's own argument.",
-            "It adds another advantage of tests.",
-            "It introduces an example.",
-            "It ends the text with a summary.",
+            "Declare the policy a proven success.",
+            "Leave the public-response question open.",
+            "Attack local residents.",
+            "Announce that the fee will be removed.",
           ],
-          correctAnswer: "It turns from the concession to the writer's own argument.",
-          reviewFeedback: "Review this concept — 'Yet' marks the turn from the accepted point to the writer's real position.",
+          correctAnswer: "Leave the public-response question open.",
+          reviewFeedback: "Review this concept — 'whether… is another matter' withholds a conclusion about persuasion.",
           successFeedback: "Well done — that's correct.",
         },
       ],
-      completionMessage: "You can now separate a writer's main claim from the points they concede to the other side.",
+      completionMessage: "You can now infer stance, implied criticism, and rhetorical purpose in a C1 text.",
     },
     {
       id: "c1-writing-1",
       level: "c1-advanced",
       skill: "writing",
-      title: "Academic Register & Hedging",
-      introLabel: "Explanation",
+      title: "Register and Style",
+      introLabel: "Writing Focus",
       introText:
-        "Academic writing avoids sounding too certain or too personal. Instead of 'I think' or 'Everyone knows', use hedging language such as 'It could be argued that', 'This suggests that', 'tends to' or 'appears to'. Avoid contractions (don't, can't) and informal words (a lot of, stuff, really).",
+        "Register is the fit between language and situation. A complaint to a landlord, a note to a friend, and a report for a manager need different density and formality. C1 control means choosing a verb (request / ask / grab), a closer (Yours sincerely / Thanks / Cheers), and a level of compression. Wordiness is not automatically more advanced: cutting empty phrases often raises the register. This lesson uses short, scoreable rewrites — not essay marking.",
       examples: [
-        "Informal: I think social media is really bad for teenagers.",
-        "Academic: It could be argued that social media has a negative effect on teenagers.",
-        "Informal: Prices always go up in summer.",
-        "Academic: Prices tend to rise in summer.",
+        "Informal: Can you send the files when you get a chance?",
+        "Neutral professional: Please send the files by Friday.",
+        "More formal: I would be grateful if you could forward the files by Friday.",
       ],
       questions: [
         {
-          prompt: "Which sentence is most appropriate for an academic essay?",
-          options: [
-            "It could be argued that online learning benefits adult students.",
-            "I think online learning is really good for adults.",
-            "Everyone knows online learning is great for adults.",
-            "Online learning's awesome for grown-ups.",
-          ],
-          correctAnswer: "It could be argued that online learning benefits adult students.",
-          reviewFeedback: "Review this concept — academic writing uses hedging ('It could be argued that') and avoids 'I think', 'really' and contractions.",
+          prompt: "Which opening is most appropriate for a formal email to an organisation you do not know?",
+          options: ["Hey guys,", "Dear Sir or Madam,", "Yo,", "Hi mate,"],
+          correctAnswer: "Dear Sir or Madam,",
+          reviewFeedback: "Review this concept — when the recipient is unknown, a conventional formal greeting is still expected.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Choose the best hedged version of: 'Young people always prefer texting to calling.'",
+          prompt: "Which rewrite is more concise without becoming rude?",
           options: [
-            "Young people tend to prefer texting to calling.",
-            "Young people always, always prefer texting to calling.",
-            "Obviously, young people prefer texting to calling.",
-            "Young people definitely prefer texting to calling.",
+            "I am writing in order to just basically see if you maybe could possibly help.",
+            "Could you help with the attached query?",
+            "HELP NOW.",
+            "I was wondering, like, if you had a sec.",
           ],
-          correctAnswer: "Young people tend to prefer texting to calling.",
-          reviewFeedback: "Review this concept — 'tend to' softens an over-general claim; 'always', 'obviously' and 'definitely' make it more certain, not less.",
+          correctAnswer: "Could you help with the attached query?",
+          reviewFeedback: "Review this concept — C1 style is often shorter and clearer, not padded with fillers.",
           successFeedback: "Well done — that's correct.",
         },
         {
-          prompt: "Which phrase is the most academic way to introduce a conclusion drawn from data?",
-          options: ["This suggests that", "So basically", "I reckon", "It's obvious that"],
-          correctAnswer: "This suggests that",
-          reviewFeedback: "Review this concept — 'This suggests that' presents a conclusion cautiously and formally.",
+          prompt: "A manager's report should avoid slang. Which sentence fits?",
+          options: [
+            "The launch was a total disaster, if we're being honest.",
+            "The launch did not meet the agreed targets.",
+            "The launch was well extra.",
+            "The launch kinda flopped, ngl.",
+          ],
+          correctAnswer: "The launch did not meet the agreed targets.",
+          reviewFeedback: "Review this concept — professional register states the result plainly, without slang or dramatic overstatement.",
           successFeedback: "Well done — that's correct.",
         },
       ],
-      completionMessage: "You can now write in a formal academic register and present claims with appropriate caution.",
+      completionMessage: "You can now adjust greeting, concision, and tone to match a professional or informal context.",
+    },
+    {
+      id: "c1-reading-2",
+      level: "c1-advanced",
+      skill: "reading",
+      title: "Argument and Critical Interpretation",
+      introLabel: "Reading Text",
+      passage:
+        "A frequently shared graph shows that countries with more ice cream sales also report more drowning incidents in summer. The correlation is real; the explanation is not that ice cream causes drowning. Both rise when the weather is hot. The example is trivial, but the habit is not: public debate often treats two things that move together as if one produced the other. A more responsible reading asks what has been left out — season, age group, access to water — and how strong the claimed mechanism is. Correlation can still be a useful clue. It is a poor substitute for a tested cause.",
+      questions: [
+        {
+          prompt: "What assumption does the ice-cream example warn us against?",
+          options: [
+            "That summer weather exists.",
+            "That a correlation is automatically a cause.",
+            "That drowning never happens in winter.",
+            "That graphs should never be used.",
+          ],
+          correctAnswer: "That a correlation is automatically a cause.",
+          reviewFeedback: "Review this concept — the passage's point is the leap from 'they move together' to 'one caused the other'.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "Which limitation does the writer want readers to look for in similar claims?",
+          options: [
+            "Whether the font on the graph is attractive.",
+            "What variables have been left out of the explanation.",
+            "Whether ice cream is expensive.",
+            "Whether the author likes swimming.",
+          ],
+          correctAnswer: "What variables have been left out of the explanation.",
+          reviewFeedback: "Review this concept — she lists omitted factors (season, age, access to water) as the responsible next question.",
+          successFeedback: "Well done — that's correct.",
+        },
+        {
+          prompt: "Which statement best matches the writer's nuanced view of correlation?",
+          options: [
+            "Correlation is worthless and should be ignored.",
+            "Correlation proves causation if the numbers are large.",
+            "Correlation can be a clue, but it is not the same as a tested cause.",
+            "Only laboratory experiments count as evidence of any kind.",
+          ],
+          correctAnswer: "Correlation can be a clue, but it is not the same as a tested cause.",
+          reviewFeedback: "Review this concept — the last two sentences accept correlation as a clue while refusing to treat it as proof.",
+          successFeedback: "Well done — that's correct.",
+        },
+      ],
+      completionMessage: "You can now distinguish correlation from cause and notice what an argument leaves out.",
     },
   ],
 };
 
 export function getCurriculumLessonsForLevel(levelSlug: string): CurriculumLesson[] {
-  // Listening/Speaking lessons live in audioLessons.ts; merged here so
-  // every caller sees one list per level.
-  return [...(CURRICULUM_LESSONS[levelSlug] ?? []), ...(AUDIO_LESSONS[levelSlug] ?? [])];
+  return CURRICULUM_LESSONS[levelSlug] ?? [];
 }
 
 export function getCurriculumLesson(levelSlug: string, lessonId: string): CurriculumLesson | null {
