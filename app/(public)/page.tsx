@@ -7,14 +7,23 @@ import { Card } from "@/components/ui/Card";
 import { SkillBadge } from "@/components/ui/Badge";
 import { MasteryBarList } from "@/components/ui/MasteryBar";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { TEST_LEVELS } from "@/constants/testLevels";
 import { trackEvent } from "@/services/analyticsService";
 import { masteryTone } from "@/components/teacher/TeacherGate";
+import { RouteMap } from "@/components/brand/RouteMap";
+import { SkillIcon } from "@/components/brand/SkillIcon";
+import { SKILL_COLOR, SKILL_LABEL } from "@/constants/skillTheme";
 import type { Skill } from "@/components/types";
 
 const PLACEMENT_SKILLS: Skill[] = ["grammar", "vocabulary", "listening", "reading", "useOfEnglish", "writing"];
 const LESSON_SKILLS: Skill[] = ["grammar", "vocabulary", "reading", "listening", "writing", "speaking"];
-const LEVELS = TEST_LEVELS.filter((level) => level.cefr !== null);
+const SKILL_BLURB: Partial<Record<Skill, string>> = {
+  grammar: "Sentence patterns, from 'to be' to inversion.",
+  vocabulary: "Useful words and natural combinations.",
+  reading: "Detail, inference, attitude and argument.",
+  listening: "Messages, conversations and short talks.",
+  writing: "Forms, emails, opinions and essays.",
+  speaking: "Listen, repeat, and see which words came through.",
+};
 
 const PRODUCT_PILLARS = [
   {
@@ -37,13 +46,6 @@ const PRODUCT_PILLARS = [
     body: "Focused skill practice, a Mixed Test per level, and a Progress Check with reviewed answers.",
     href: "/tests",
     action: "View tests",
-  },
-  {
-    eyebrow: "Track my progress",
-    title: "Know what comes next.",
-    body: "My Journey shows mastery, milestones and your next step. Sign in to keep it on every device.",
-    href: "/my-journey",
-    action: "View My Journey",
   },
 ];
 
@@ -133,80 +135,73 @@ export default function HomePage() {
     <main>
       {/* ---------------------------------------------------------- Hero */}
       <section className="home-hero">
-        <div className="max-w-5xl mx-auto px-6 home-hero-grid">
-          <div>
-            <p className="text-caption mb-3">English learning · Cambridge exam preparation</p>
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="max-w-3xl">
             <h1 className="text-display-xl mb-5">
               A clearer path from your current English to your next level.
             </h1>
             <p className="text-body-l text-ink-soft mb-8">
-              CEFR-aligned lessons in six skills, focused practice, honest
-              assessments and progress tracking — without points, streaks, or guesswork.
+              Six stops from A1 to C1. Lessons in six skills at every stop, honest tests
+              between them, and a record of how far you have come — without points or streaks.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/level-test">
-                <Button variant="primary" size="lg">Take the Placement Test</Button>
+                <Button variant="primary" size="lg">Find my level</Button>
               </Link>
               <Link href="/learn">
-                <Button variant="secondary" size="lg">Browse Levels</Button>
+                <Button variant="secondary" size="lg">Browse levels</Button>
               </Link>
             </div>
-            <p className="text-small text-ink-soft mt-5">
-              Free to use without an account.{" "}
-              <Link href="/login" className="underline">Sign in</Link> to keep your progress on every device.
-            </p>
           </div>
-          <JourneyPreview />
+          <div className="home-route">
+            <RouteMap />
+          </div>
+          <p className="text-small text-ink-soft">
+            Free without an account. <Link href="/login" className="underline">Sign in</Link> to keep your progress on every device.
+          </p>
         </div>
       </section>
 
       {/* ------------------------------------------------------- Pillars */}
       <section className="max-w-5xl mx-auto px-6 py-16">
-        <div className="grid gap-4 home-pillar-grid">
+        <div className="grid gap-4 product-pillar-grid">
           {PRODUCT_PILLARS.map((pillar) => (
             <Card key={pillar.eyebrow} className="flex flex-col">
               <p className="card-eyebrow mb-3">{pillar.eyebrow}</p>
               <h2 className="text-h3 mb-3">{pillar.title}</h2>
               <p className="text-small text-ink-soft mb-6">{pillar.body}</p>
               <Link href={pillar.href} className="mt-auto">
-                <Button variant="tertiary">{pillar.action} →</Button>
+                <Button variant="tertiary">{pillar.action}</Button>
               </Link>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* -------------------------------------------------------- Levels */}
+      {/* -------------------------------------------------------- Skills */}
       <section className="home-levels">
         <div className="max-w-5xl mx-auto px-6 py-16">
           <div className="flex flex-wrap items-end justify-between gap-5 mb-8">
             <div>
-              <p className="card-eyebrow mb-2">Learn by level</p>
-              <h2 className="text-h1 mb-2">From foundations to advanced English.</h2>
+              <h2 className="text-h1 mb-2">Six skills at every level.</h2>
               <p className="text-small text-ink-soft max-w-xl">
-                Open any level freely. A Placement Test recommendation helps when you are unsure where to begin.
+                Each level has a lesson for every skill, then a Mixed Test and a Progress Check.
               </p>
             </div>
             <Link href="/learn">
               <Button variant="secondary">Explore the curriculum</Button>
             </Link>
           </div>
-
-          <div className="level-strip" aria-label="Available CEFR levels">
-            {LEVELS.map((level) => (
-              <Link key={level.slug} href={`/tests/${level.slug}`} className="level-strip-item">
-                <span className="text-data">{level.shortLabel}</span>
-                <span className="text-small">{level.title.replace(`${level.shortLabel} `, "")}</span>
-              </Link>
+          <div className="home-skill-grid">
+            {LESSON_SKILLS.map((skill) => (
+              <div key={skill} className="home-skill" style={{ ["--skill" as string]: SKILL_COLOR[skill] }}>
+                <span className="skill-icon-wrap"><SkillIcon skill={skill} size={20} /></span>
+                <div>
+                  <p className="text-h3" style={{ color: SKILL_COLOR[skill] }}>{SKILL_LABEL[skill]}</p>
+                  <p className="text-small text-ink-soft">{SKILL_BLURB[skill]}</p>
+                </div>
+              </div>
             ))}
-          </div>
-
-          <div className="home-skill-row mt-6">
-            <p className="text-small text-ink-soft">Every level has lessons in</p>
-            <div className="flex flex-wrap gap-2">
-              {LESSON_SKILLS.map((skill) => <SkillBadge key={skill} skill={skill} />)}
-            </div>
-            <p className="text-small text-ink-soft">plus a Mixed Test and a Progress Check.</p>
           </div>
         </div>
       </section>
@@ -215,7 +210,6 @@ export default function HomePage() {
       <section className="max-w-5xl mx-auto px-6 py-16">
         <div className="grid gap-8 placement-summary">
           <div>
-            <p className="card-eyebrow mb-2">Placement Test</p>
             <h2 className="text-h1 mb-3">One starting point, six measured skills.</h2>
             <p className="text-body text-ink-soft mb-6">
               About 15 minutes, no account required. Your result shapes My Journey and
@@ -238,12 +232,26 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ------------------------------------------------------ Progress */}
+      <section className="max-w-5xl mx-auto px-6 py-16 home-teacher-grid">
+        <JourneyPreview />
+        <div>
+          <h2 className="text-h1 mb-3">Know what comes next.</h2>
+          <p className="text-body text-ink-soft mb-6">
+            My Journey brings your lessons, test results and skill mastery together and
+            points to the next step. Nothing is locked: open any lesson, any time.
+          </p>
+          <Link href="/my-journey">
+            <Button variant="secondary">Open My Journey</Button>
+          </Link>
+        </div>
+      </section>
+
       {/* ------------------------------------------------------ Teachers */}
       <section className="home-levels">
         <div className="max-w-5xl mx-auto px-6 py-16 home-teacher-grid">
           <div>
-            <p className="card-eyebrow mb-2">For teachers &amp; classes</p>
-            <h2 className="text-h1 mb-3">See your whole class at a glance.</h2>
+            <h2 className="text-h1 mb-3">For teachers: your whole class at a glance.</h2>
             <p className="text-body text-ink-soft mb-4">
               Create a class and share its join code. Students keep learning in CamPath;
               you see each one&apos;s level, completed lessons and skill mastery, set
@@ -267,7 +275,6 @@ export default function HomePage() {
 
       {/* --------------------------------------------------------- Close */}
       <section className="max-w-3xl mx-auto px-6 py-16 text-center">
-        <p className="card-eyebrow mb-2">Progress over points</p>
         <h2 className="text-h1 mb-4">Study with direction, not pressure.</h2>
         <p className="text-body text-ink-soft mb-8">
           Learn a concept, practise one skill, test your understanding, and use

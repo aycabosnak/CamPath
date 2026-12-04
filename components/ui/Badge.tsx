@@ -1,6 +1,7 @@
 import React from "react";
 import { cn } from "../lib/cn";
 import type { CefrLevel, StageName, Skill, ReadinessStatus, StudyPathNodeState } from "../types";
+import { SKILL_COLOR, SKILL_LABEL } from "@/constants/skillTheme";
 
 export type BadgeTone = "neutral" | "pine" | "gold" | "sage" | "brick";
 
@@ -34,19 +35,18 @@ export function StageBadge({ stage }: { stage: StageName }) {
   return <Badge tone="pine">{stage}</Badge>;
 }
 
-const SKILL_LABEL: Record<Skill, string> = {
-  grammar: "Grammar",
-  vocabulary: "Vocabulary",
-  listening: "Listening",
-  reading: "Reading",
-  useOfEnglish: "Use of English",
-  writing: "Writing",
-  speaking: "Speaking",
-};
-
-/** Skill chip, e.g. "Use of English". Neutral tone — skill identity, not a state. */
+/**
+ * Skill chip, e.g. "Use of English" — the skill's route-map colour as a
+ * dot plus its name. Identity, not status: the name always carries the
+ * meaning, the colour only helps scanning.
+ */
 export function SkillBadge({ skill }: { skill: Skill }) {
-  return <Badge tone="neutral">{SKILL_LABEL[skill]}</Badge>;
+  return (
+    <span className="badge badge-skill" style={{ ["--skill" as string]: SKILL_COLOR[skill] }}>
+      <span className="badge-skill-dot" aria-hidden="true" />
+      {SKILL_LABEL[skill]}
+    </span>
+  );
 }
 
 /**
