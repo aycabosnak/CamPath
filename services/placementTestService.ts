@@ -56,6 +56,10 @@ export interface PlacementResult {
    *  the caller (the take page knows the timer state; this service
    *  doesn't) — see computeResults' completedOnTime parameter. */
   completedOnTime: boolean;
+  /** ISO timestamp, set when the result is saved. Lets account sync keep
+   *  the newest result across devices. Missing on results saved before
+   *  accounts existed. */
+  completedAt?: string;
 }
 
 const CEFR_ORDER: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -144,6 +148,7 @@ const STUDY_SUGGESTIONS: Record<Skill, string[]> = {
   reading: ["Practice skimming for the main idea before answering questions", "Work on ordering sentences to see how ideas connect"],
   useOfEnglish: ["Review common prepositional phrases (look forward to, depend on)", "Practice turning verbs into nouns and adjectives"],
   writing: ["Practice formal vs informal greetings and closings", "Practice linking contrasting ideas with although, but, however"],
+  speaking: ["Do a Listen & Repeat speaking lesson at your level", "Read short texts aloud and record yourself"],
 };
 
 const STUDY_PLAN_THRESHOLD = 70; // below this, a skill gets a recommendation group

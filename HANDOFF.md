@@ -1,8 +1,12 @@
 # CamPath Handoff
 
-Last updated: 2026-08-18
+Last updated: 2026-12-05
 
-## Current phase
+## 2026-12 update
+
+Credible V1 (formerly `master`) is now the base of `main`, with accounts, sync, the teacher panel, Listening/Speaking lessons and listening items ported on top. See `docs/PROJECT_STATUS.md` → "Latest Phase" for what changed and how it was verified, and `backend/README.md` for the API. Run the API with `cd backend && dotnet run --project src/CamPath.Api`.
+
+## Current phase (Credible V1, 2026-08)
 
 Credible V1 Phase 7 verification is complete and closed. Do not start a new phase unless explicitly requested.
 
@@ -51,21 +55,21 @@ Browser QA used a clean `next dev` on `http://localhost:3012`. Fresh-origin chec
 
 - `campath_level_test_result` — Placement result (`PLACEMENT_RESULT_STORAGE_KEY`)
 - `campath_level_test_session` — in-progress Placement `{ deadline, index, answers, listeningPlays? }`
-- `campath_progress_state` — `{ completions, curriculumCompletions, testAttempts, progressChecks, milestones, studyTimeMinutes, studyDates, masteryOverrides }`
+- `campath_progress_state` — `{ completions, curriculumCompletions, testAttempts, progressChecks, milestones, studyTimeMinutes, studyDates, masteryOverrides, masteryUpdatedAt }`
 - Mixed Test attempts keyed `${levelSlug}:${testId}`
 - Practice blends (`0.35`) only with a Placement baseline; Progress Check SETS mastery
 
 ## Remaining known limitations / Coming Soon
 
 - Placement remains a fixed 12-item, equal-weight heuristic. Listening only discriminates through B1. Thresholds are **not empirically calibrated**.
-- Listening lessons; unique Mixed Test / Progress Check audio banks.
+- Listening lessons and assessment items use browser voice, not recordings.
 - Listening Practice above B1 (C1: “audio for this level has not been added”).
 - Use of English lessons and focused Practice.
 - Focused B2 Writing Practice (B2 Writing lesson exists).
-- Speaking, Mock Exams / Review Tests, Grammar Shorts.
+- Speaking beyond Listen & Repeat, Mock Exams / Review Tests, Grammar Shorts.
 - Legacy `/learn/unit-*` + `completions` namespace kept for compatibility.
 - `lib/api-client/*` and `readinessCalculator.ts` unused on purpose.
-- localStorage-only; no accounts/backend.
+- Accounts/backend exist (optional); see backend/README.md.
 - Content-gate warnings (construct-overlap, generic prompt) are not errors.
 
 ## Unresolved issues

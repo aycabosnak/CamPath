@@ -4,7 +4,22 @@
 
 ---
 
-## Latest Implementation Phase — Credible V1 Phase 7 (verification)
+## Latest Phase — Credible V1 + accounts, teacher panel, listening & speaking (2026-12)
+
+The `master` branch held Credible V1 (below); `main` held a parallel line of work built on an older snapshot. In 2026-12 they were merged with **Credible V1 as the base**, and the following were ported on top:
+
+- **Backend & accounts** (`backend/`): ASP.NET Core 8 Web API, EF Core + SQLite, JWT auth, 37 xUnit integration tests. Optional sign-up; signed-out use is unchanged.
+- **Cross-device sync:** when signed in, `services/syncService.ts` pushes the whole local `ProgressState` and writes back the merged state (idempotent, order-independent merge rules — see `backend/README.md`). Practice minutes (which Credible V1 adds to study time) are kept server-side as a max, so they are never double-counted.
+- **Teacher panel:** teacher accounts, classes with join codes, roster with a skill-mastery heatmap, assignments (lesson / Mixed Test / Progress Check) with completion derived from synced progress, student detail pages. Students: `/my-classes`.
+- **Listening & Speaking lessons** for A1–C1 (`lib/mock-data/audioLessons.ts`), voiced by the browser (Web Speech API). **Recorded mp3 audio always takes precedence** (`audio_src` → AudioPlayer); browser voice (`audio_script` → ListenPlayer) is used only where no recording exists.
+- **Listening in every Mixed Test and Progress Check** (2 items each, new scripts per the Reading Passage Rule), with authored review explanations. This replaces the "Audio will be added soon" placeholder.
+- README, MIT license, GitHub Actions CI (frontend type-check + build, backend tests), `constants/storageKeys.ts` gained a `STORAGE_KEYS` object for the sync layer.
+
+**Verification for this merge:** `npm run validate:content` passed (307 questions, 0 errors, 22 warnings — the same 22 as Credible V1); `npx tsc --noEmit` passed; `npm run build` passed; 37 backend tests passed; browser E2E of Placement, a C1 Mixed Test with browser-voiced listening, Listening/Speaking lessons, mp3 Listening Practice, sign-up, sync, and a teacher + two students class flow.
+
+**Review needed:** the Listening and Speaking lessons were written against the pre–Credible V1 curriculum. They pass the content gate, but their speaking prompts and listening sub-skills should be re-read against Credible V1's expanded B2/C1 lessons (e.g. B2 now teaches passives under "Passive and Reporting Structures").
+
+## Credible V1 Phase 7 (verification)
 
 Phase 7 is closed. This phase was verification-only: no new features, no redesign, and no storage/URL migration.
 
@@ -95,32 +110,36 @@ Non-blocking notes (not treated as Phase 7 defects):
 ## Known Limitations / Coming Soon
 
 - **Placement Test is heuristic, not psychometric.** It remains a fixed 12-item test with equal item weighting, only two items per skill, and Listening discrimination only through B1. Its threshold mapping (20/40/55/70/85) has not been empirically calibrated and should not be presented as a validated diagnostic.
-- **No real authentication.** /login is an honest placeholder page. All learner data lives in localStorage, tied to one browser on one device.
-- **No real backend.** Every service is written to be replaceable by a real API later, but none exists yet.
+- **Accounts are optional and minimal.** Email + password; no password reset, refresh tokens or email verification. Signed-out learners keep the localStorage-only experience.
+- **Anyone can sign up as a teacher.** Safe because teachers only see students who join with their code, but schools would need verification.
+- **Signing in on a shared browser merges that browser's local progress into the account.**
 - **Legacy Study Path still exists, unmigrated.** 3 orphaned but routable lessons (`/learn/unit-1|2|3`), tied to CamPath Stage rather than the Level Curriculum. Its stored completion namespace is preserved for compatibility but it is no longer the learner-facing primary path.
 - **Focused B2 Writing Practice remains Coming Soon.** The dedicated lesson exists (Learn only on the B2 hub). Direct Practice says there aren't any practice questions for this skill.
-- **Listening lessons remain Coming Soon.** Real Practice-only audio exists for A1–B1 and unique Placement audio exists for Questions 5–6; Mixed Test, Progress Check, and lesson audio banks remain empty by design. C1 Listening Practice is labelled unavailable because audio has not been added.
+- **Listening uses two audio sources.** Recorded mp3 exists for Placement Q5–6 and Practice A1–B1. Listening lessons (A1–C1) and Mixed Test / Progress Check listening items use browser text-to-speech; voices vary by browser. C1 Listening *Practice* is still labelled unavailable.
 - **Use of English lessons and focused Practice remain Coming Soon** at every level.
-- **Speaking has no lesson or assessment format** and remains deferred.
+- **Speaking is Listen & Repeat only** (one lesson per level, browser speech recognition, self-check fallback in Firefox). It is never scored into mastery or assessments. Shadow and Record steps are not built.
 - **Mock Exams / Review Tests are not implemented** — Coming Soon / “This test isn't available yet.”
 - **Grammar Shorts has no content** — metadata only; the unlisted URL shows “Level not found.”
 - **Search (Home/Nav/Tests expansion, Step 3) was never started.**
 - **Marketing/info pages** (About, Cambridge Preparation as a standalone page, UK Language School, dedicated FAQ page, Privacy Policy, Terms) do not exist — FAQ content exists inline on Home instead, not as a separate page.
 
-## Persistence contract (unchanged)
+## Persistence contract
 
 | Key | Purpose |
 |---|---|
 | `campath_level_test_result` | Placement result blob (`PLACEMENT_RESULT_STORAGE_KEY`) |
 | `campath_level_test_session` | In-progress Placement session: `{ deadline, index, answers, listeningPlays? }` |
-| `campath_progress_state` | `{ completions, curriculumCompletions, testAttempts, progressChecks, milestones, studyTimeMinutes, studyDates, masteryOverrides }` |
+| `campath_progress_state` | `{ completions, curriculumCompletions, testAttempts, progressChecks, milestones, studyTimeMinutes, studyDates, masteryOverrides, masteryUpdatedAt }` |
 | `campath_analytics_events` | Analytics |
+| `campath_auth_session` | Signed-in session (JWT + user), only when an account is used |
+
+`ProgressState` gained one optional field, `masteryUpdatedAt` (per-skill ISO timestamps) — older stored states load unchanged. Placement results gained an optional `completedAt`. Both exist only so account sync can pick the newest value.
 
 Mixed Test attempts remain keyed `${levelSlug}:${testId}`. Practice mastery **blends** (`PRACTICE_BLEND = 0.35`) only when a Placement result exists. Progress Check **SETS** `masteryOverrides`.
 
 ## Technical Debt
 
-- lib/api-client/* — a full REST client layer built ahead of the not-yet-existing real backend. Currently unused. Intentional, not abandoned, but worth confirming still matches the API shape once a real backend is built.
+- lib/api-client/* — `index`, `auth`, `progress`, `teacher` and `classes` are now used against the real API; `learn`, `practice`, `writing`, `certificates` etc. are still unused sketches.
 - services/readinessCalculator.ts — unused, built ahead of Mock Exams.
 - Two parallel progress data namespaces (completions vs. curriculumCompletions) inside one ProgressState — resolved at the dashboard level (My Journey reads Level Curriculum only) but not at the data level (still two systems, not one).
 - StudyPath's Guided/Free mode toggle (`onModeChange`) is exercised only in the internal Design System preview — no real product screen currently offers a mode switch. Documented capability, not currently used; not removed.
@@ -131,10 +150,10 @@ Mixed Test attempts remain keyed `${levelSlug}:${testId}`. Practice mastery **bl
 
 ## Deferred Features
 
-- Real accounts / authentication
-- Real backend / database
-- Unique Listening banks for lessons, Mixed Tests, and Progress Checks; Speaking still needs a separate resourcing decision.
-- Speaking (Listen/Repeat/Shadow/Record framework — designed in early planning, never built)
+- Password reset, refresh tokens, email verification, verified teacher accounts
+- Recorded audio for listening lessons and assessments (browser voice is used today)
+- Speaking: Shadow and Record steps
+- Teacher reports export and writing review
 - Real Mock Exams
 - Search
 - Standalone marketing/info pages (About, Privacy, Terms, etc.)
@@ -145,14 +164,13 @@ Mixed Test attempts remain keyed `${levelSlug}:${testId}`. Practice mastery **bl
 
 **Ready for:** internal use of the verified local, single-device Credible V1 learner journey.
 
-**Not ready for:** a paid/design-partner production pilot that needs accounts, a backend, or a psychometrically calibrated Placement Test. Learner data does not survive a cleared browser or a new device.
+**Ready for (with the API running):** small pilots with a teacher and a class — accounts, cross-device progress and assignments work end to end.
+
+**Not ready for:** paid production or school-wide use — no password reset, no teacher verification, no deployment yet, and the Placement Test is not psychometrically calibrated.
 
 ## Recommended Next Steps
 
-Phase 7 is the last planned Credible V1 phase. Do not start a new phase unless explicitly requested.
-
-If work continues later, in order:
-
-1. Revisit remaining item quality only when the content gate or learner evidence identifies a concrete problem.
-2. Add unique Listening banks per purpose before enabling Listening in lessons or assessments.
-3. Keep backend/auth migration deferred until there is an explicit product decision to leave the localStorage V1.
+1. Re-read the Listening/Speaking lessons against Credible V1's B2/C1 content (see "Review needed" above).
+2. Deploy (frontend + API) so the project has a live demo.
+3. Password reset and refresh tokens before any real pilot.
+4. Revisit item quality only when the content gate or learner evidence identifies a concrete problem.

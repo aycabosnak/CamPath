@@ -31,6 +31,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import { QuestionInput, isQuestionAnswered } from "@/components/practice/QuestionInput";
 import { PLACEMENT_RESULT_STORAGE_KEY } from "@/constants/storageKeys";
+import { PROGRESS_CHANGED_EVENT } from "@/services/progressService";
 import { trackEvent } from "@/services/analyticsService";
 
 const FIVE_MIN_MS = 5 * 60 * 1000;
@@ -127,9 +128,10 @@ export default function LevelTestTakePage() {
   }
 
   function finishTest(completedOnTime: boolean) {
-    const result = computeResults(questions!, answers, completedOnTime);
+    const result = { ...computeResults(questions!, answers, completedOnTime), completedAt: new Date().toISOString() };
     trackEvent("level_test_completed", { stage: result.stage, cefr: result.cefr, completedOnTime });
     localStorage.setItem(PLACEMENT_RESULT_STORAGE_KEY, JSON.stringify(result));
+    window.dispatchEvent(new Event(PROGRESS_CHANGED_EVENT));
     clearSession();
     router.push("/level-test/results");
   }

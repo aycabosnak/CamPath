@@ -69,3 +69,7 @@ This rule now applies to every future level (A2's remaining gaps if any, B1+, B2
 **Status: Not implemented.** Every level's Mock Exam entry renders as a "Coming Soon" placeholder card.
 **Intended purpose (not yet built):** A full, timed simulation of the real Cambridge exam format for that level — the closest thing to exam day.
 **Why it's deferred:** Requires real audio for Listening (see `PROJECT_STATUS.md` — Listening/Speaking are deferred as a unit) and a much larger, more exam-faithful question set than the current Mixed Tests/Progress Checks. Building it before that foundation exists would mean either a low-fidelity placeholder mislabeled as a "real exam simulation," or building the same content twice later.
+
+## Listening items (2026-12)
+
+Every Mixed Test and Progress Check has two listening items. Each tests the same sub-skill as its level's Listening lesson with a **new** script — the Reading Passage Rule applied to audio — and has an authored review explanation. Recorded `audio_src` takes precedence; otherwise the item's `audio_script` is voiced by the browser. Speaking is never assessed.

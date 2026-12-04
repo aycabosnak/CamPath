@@ -4,7 +4,26 @@
  * while Learn / Tests / Practice describe distinct product jobs. */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { cn } from "@/components/lib/cn";
+import { readSession, AUTH_CHANGED_EVENT, type AuthSession } from "@/lib/authSession";
+
+/** Signed-in session, read after mount (localStorage isn't available
+ *  during server render) and kept current across tabs and sign-outs. */
+function useSession(): AuthSession | null {
+  const [session, setSession] = useState<AuthSession | null>(null);
+  useEffect(() => {
+    const update = () => setSession(readSession());
+    update();
+    window.addEventListener(AUTH_CHANGED_EVENT, update);
+    window.addEventListener("storage", update);
+    return () => {
+      window.removeEventListener(AUTH_CHANGED_EVENT, update);
+      window.removeEventListener("storage", update);
+    };
+  }, []);
+  return session;
+}
 
 const NAV_LINKS = [
   { label: "Home", href: "/", match: (path: string) => path === "/" },
@@ -31,6 +50,13 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const session = useSession();
+  // Signed-in extras: students get their classes, teachers their area.
+  const roleLinks = session
+    ? session.user.role === "teacher"
+      ? [{ label: "Teacher", href: "/teacher/classes", match: (p: string) => p.startsWith("/teacher") }]
+      : [{ label: "My Classes", href: "/my-classes", match: (p: string) => p.startsWith("/my-classes") }]
+    : [];
 
   return (
     <nav
@@ -43,7 +69,7 @@ export function Navbar() {
         </Link>
 
         <ul className="site-nav-links">
-          {NAV_LINKS.map((link) => {
+          {[...NAV_LINKS, ...roleLinks].map((link) => {
             const active = link.match(pathname);
             return (
               <li key={link.href}>
@@ -71,6 +97,14 @@ export function Navbar() {
           aria-current={pathname.startsWith("/level-test") ? "page" : undefined}
         >
           Placement Test
+        </Link>
+        <Link
+          href="/login"
+          className="btn btn-sm btn-secondary"
+          aria-current={pathname.startsWith("/login") ? "page" : undefined}
+          aria-label={session ? `Account: ${session.user.displayName}` : undefined}
+        >
+          {session ? session.user.displayName : "Sign in"}
         </Link>
       </div>
     </nav>

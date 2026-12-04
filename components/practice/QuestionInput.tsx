@@ -24,6 +24,7 @@ import type {
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Form";
 import { AudioPlayer } from "@/components/audio/AudioPlayer";
+import { ListenPlayer } from "@/components/audio/ListenPlayer";
 import { cn } from "@/components/lib/cn";
 
 /**
@@ -151,6 +152,9 @@ export function QuestionInput({
                 onPlayAttempt={audioPlayLimit?.onPlayAttempt}
               />
             </div>
+          ) : question.task_type === "audio_multiple_choice" && question.audio_script ? (
+            // No recorded clip: the browser reads the script aloud.
+            <ListenPlayer key={question.id} lines={question.audio_script} label="Listening clip" />
           ) : question.task_type === "audio_multiple_choice" ? (
             <div className="card mb-4">
               <p className="text-small text-ink-soft">

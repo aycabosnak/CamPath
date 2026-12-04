@@ -85,3 +85,7 @@ The rule, enforced during the A2 alignment audit and intended to apply to every 
 > **Every assessment item (Mixed Test and Progress Check) must be answerable by a learner who has mastered only the lessons in that level — no external vocabulary, no untaught reading sub-skill, no unfamiliar task type.**
 
 This is checked by explicitly tracing each assessment question back to the specific lesson objective it exercises, skill by skill, before a level is considered finished. A2's Mixed Test and Progress Check both initially failed this check for Vocabulary and Reading (testing Shopping/Weather vocabulary and notice-scanning reading, neither of which was taught) and were rewritten to test only Daily Routines vocabulary and narrative-sequence reading — the two things the actual A2 lessons teach.
+
+## Listening & Speaking lessons (2026-12)
+
+Each level (A1–C1) also has one Listening lesson and one Speaking (Listen & Repeat) lesson in `lib/mock-data/audioLessons.ts`, merged into the level by `getCurriculumLessonsForLevel()`. Sequence: Grammar → Vocabulary → Reading → Listening → Writing → Speaking.

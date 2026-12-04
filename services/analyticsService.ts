@@ -25,7 +25,11 @@ export type AnalyticsEventName =
   | "practice_started"
   | "practice_completed"
   | "test_started"
-  | "test_completed";
+  | "test_completed"
+  | "signup"
+  | "login"
+  | "logout"
+  | "progress_synced";
 
 export interface AnalyticsEvent {
   event: AnalyticsEventName;

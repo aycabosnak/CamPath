@@ -157,3 +157,7 @@ The single most important scalability property in the codebase: **`myJourneyServ
 | Lesson/test/progress-check completion | `localStorage["campath_progress_state"]`, owned exclusively by `progressService.ts` |
 | Level content (lessons, tests, progress checks) | Static TypeScript data in `lib/mock-data/*.ts` — never mutated at runtime |
 | Level metadata (names, CEFR, bridge text) | `constants/testLevels.ts` |
+
+## Accounts, sync and classes (2026-12)
+
+An optional ASP.NET Core 8 API lives in `backend/`. Signed out, the app is fully local. Signed in, `services/syncService.ts` (mounted via `components/auth/SyncAgent.tsx`) merges the localStorage `ProgressState` with the account; teacher pages and `/my-classes` call the API through `lib/api-client/teacher.ts` and `classes.ts`. Browser speech lives only in `services/speechService.ts`. See `backend/README.md`.

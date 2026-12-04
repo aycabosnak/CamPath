@@ -29,6 +29,7 @@ export const LEARNING_AREAS: Array<{
   { skill: "reading", label: "Reading", description: "Read for detail, inference, attitude, and argument." },
   { skill: "useOfEnglish", label: "Use of English", description: "Apply grammar and vocabulary in exam-style contexts." },
   { skill: "writing", label: "Writing", description: "Develop clear, appropriate written English." },
+  { skill: "speaking", label: "Speaking", description: "Listen and repeat key sentences with instant word-by-word feedback." },
 ];
 
 export interface LearningAreaAvailability {

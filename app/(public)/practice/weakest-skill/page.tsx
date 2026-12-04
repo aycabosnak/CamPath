@@ -35,6 +35,7 @@ const SKILL_LABEL: Record<Skill, string> = {
   reading: "Reading",
   useOfEnglish: "Use of English",
   writing: "Writing",
+  speaking: "Speaking",
 };
 
 const SKILL_DESCRIPTIONS: Record<Skill, string> = {
@@ -44,6 +45,7 @@ const SKILL_DESCRIPTIONS: Record<Skill, string> = {
   reading: "Short texts with inference and detail questions.",
   useOfEnglish: "Applying grammar and vocabulary in exam-style tasks.",
   writing: "Guided practice for common sentence structures and phrases.",
+  speaking: "Listen & Repeat practice with instant word-by-word feedback.",
 };
 
 const ALL_SKILLS = Object.keys(SKILL_LABEL) as Skill[];

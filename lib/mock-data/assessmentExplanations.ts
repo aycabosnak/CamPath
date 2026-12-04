@@ -65,6 +65,20 @@ export const MIXED_TEST_EXPLANATIONS: Record<string, string> = {
   c1t1_reading_2: "The final sentence separates publishing visible results from offering a comprehensive set of choices.",
   c1t1_writing_1: "The selected sentence is precise, relevant, and formal enough for a covering letter.",
   c1t1_writing_2: "'Please send the draft by Thursday' is direct and concise while retaining a polite request form.",
+
+  // Listening (browser-voiced scripts; see services/speechService.ts)
+  a1t1_listening_1: "David says \"I'm thirty years old\" \u2014 listen for the number right after \"I'm\".",
+  a1t1_listening_2: "The country follows \"I'm from\": David is from Canada.",
+  a2t1_listening_1: "\"First\" introduces the first event at the market: buying some bread.",
+  a2t1_listening_2: "\"After that\" follows the coffee with Leila: they walked in the park.",
+  b1t1_listening_1: "Jo says she is planning to visit Grandma on Sunday.",
+  b1t1_listening_2: "Jo is going to take the train at eleven; the station is where to meet her.",
+  b1plust1_listening_1: "Ben gives his reason straight after his opinion: online shopping saves time.",
+  b1plust1_listening_2: "After \"Maybe, but\", Lucy explains her concern: she can't see things before she buys them.",
+  b2t1_listening_1: "The key information is that the kitchen repairs have been delayed until next Thursday.",
+  b2t1_listening_2: "\"I'm afraid\" and \"I do apologise\" show an apologetic tone.",
+  c1t1_listening_1: "After the turn (\"Yet\"), the speaker concludes that scooters should be allowed only with designated parking zones.",
+  c1t1_listening_2: "\"Admittedly\" introduces the point the speaker accepts: scooters have made short trips quicker.",
 };
 
 export const PROGRESS_CHECK_EXPLANATIONS: Record<string, string> = {
@@ -130,4 +144,18 @@ export const PROGRESS_CHECK_EXPLANATIONS: Record<string, string> = {
   c1pc_reading_2: "The ending qualifies rather than rejects the chart: it may be informative, but it leaves the causal mechanism untested.",
   c1pc_writing_1: "'I would be grateful if...' makes a formal, courteous request to a new supplier.",
   c1pc_writing_2: "'Is likely to' expresses probability, while the final clause acknowledges other possible influences.",
+
+  // Listening (browser-voiced scripts; see services/speechService.ts)
+  a1pc_listening_1: "Mehmet says \"I'm nineteen\" \u2014 not nine or ninety.",
+  a1pc_listening_2: "He has two brothers but says \"I don't have any sisters\", so the answer is none.",
+  a2pc_listening_1: "The events are told out of order: \"But first, I fed the cat\" \u2014 that came before making the sandwich.",
+  a2pc_listening_2: "\"After work, I went straight to bed.\"",
+  b1pc_listening_1: "Nadia can't come because she is going to start her new job on Monday.",
+  b1pc_listening_2: "\"I intend to come back the week after\" states her plan.",
+  b1pluspc_listening_1: "\"Expensive, but honestly, I've been going every day\" \u2014 Ana is positive despite the price.",
+  b1pluspc_listening_2: "\"Never again\" after a bad first visit means Kemal won't go back.",
+  b2pc_listening_1: "The purpose is the last sentence: she'll be late for dinner, so start without her.",
+  b2pc_listening_2: "The ironic \"quick\" meeting now in its third hour shows frustration that it is far longer than promised.",
+  c1pc_listening_1: "The speaker argues against cutting library funding because of what libraries now offer.",
+  c1pc_listening_2: "\"They have a point\" accepts that far fewer people borrow books than twenty years ago.",
 };

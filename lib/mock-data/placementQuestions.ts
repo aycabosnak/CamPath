@@ -17,6 +17,7 @@
  */
 import type { Skill, CefrLevel } from "@/components/types";
 import { getPlacementListeningQuestions } from "@/lib/mock-data/listeningPractice";
+import type { AudioLine } from "@/services/speechService";
 
 export type PlacementTaskType =
   | "multiple_choice"
@@ -33,6 +34,9 @@ interface BasePlacementQuestion {
   prompt: string;
   /** Public path to a playable clip. Absent = this item is not audio-backed yet. */
   audio_src?: string;
+  /** Script spoken by the browser (services/speechService) when there is
+   *  no recorded clip. A recorded `audio_src` always takes precedence. */
+  audio_script?: AudioLine[];
   /** Shown after the attempt in question review — not during answering. */
   transcript?: string;
 }
