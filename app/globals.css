@@ -436,6 +436,62 @@
     background: var(--color-paper-raised);
     border-bottom: 1px solid var(--color-line);
   }
+  .home-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+    gap: 56px;
+    align-items: center;
+  }
+  .home-teacher-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .home-pillar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* Static product previews on the home page (clearly labelled "Example"). */
+  .home-preview {
+    background: var(--color-paper-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: 0 12px 32px rgba(22, 35, 44, 0.08);
+    padding: 24px;
+  }
+  .home-hero .home-preview {
+    background: var(--color-paper);
+  }
+  .home-preview-scroll {
+    overflow-x: auto;
+  }
+  .home-preview-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-chip);
+    padding: 2px 8px;
+  }
+  .home-preview-next {
+    border-top: 1px solid var(--color-line);
+    padding-top: 16px;
+  }
+  .home-heat {
+    display: inline-block;
+    min-width: 44px;
+    padding: 3px 6px;
+    border-radius: var(--radius-chip);
+    font-weight: 600;
+  }
+  .home-skill-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
   .home-levels {
     background: var(--color-paper-raised);
     border-top: 1px solid var(--color-line);
@@ -561,6 +617,14 @@
     .home-hero {
       padding: 72px 0 64px;
     }
+    .home-hero-grid,
+    .home-teacher-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .home-pillar-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .product-pillar-grid,
     .level-grid,
     .learning-area-grid {
@@ -594,6 +658,7 @@
       line-height: 42px;
     }
     .product-pillar-grid,
+    .home-pillar-grid,
     .level-grid,
     .learning-area-grid,
     .assessment-grid,

@@ -8,6 +8,9 @@ const PLATFORM_LINKS = [
   { label: "Practice", href: "/practice" },
   { label: "My Journey", href: "/my-journey" },
   { label: "Placement Test", href: "/level-test" },
+  { label: "My Classes", href: "/my-classes" },
+  { label: "For teachers", href: "/teacher/classes" },
+  { label: "Sign in", href: "/login" },
 ];
 
 export function Footer() {
@@ -51,7 +54,7 @@ export function Footer() {
 
         <div className="footer-legal">
           <p className="text-caption normal-case mb-2">
-            © {new Date().getFullYear()} CamPath. Progress is stored on this device.
+            © {new Date().getFullYear()} CamPath. Progress is saved on this device — and in your account when you sign in.
           </p>
           <p className="text-caption normal-case">
             CamPath is an independent learning platform and is not affiliated with or
