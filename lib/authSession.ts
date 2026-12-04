@@ -19,6 +19,8 @@ export interface SessionUser {
   id: string;
   email: string;
   displayName: string;
+  /** "student" or "teacher" — teachers also get the teacher area. */
+  role: "student" | "teacher";
   createdAt: string;
 }
 

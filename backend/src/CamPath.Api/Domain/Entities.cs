@@ -7,7 +7,15 @@ public class User
     public required string Email { get; set; }
     public required string DisplayName { get; set; }
     public string PasswordHash { get; set; } = string.Empty;
+    public string Role { get; set; } = Roles.Student;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public static class Roles
+{
+    public const string Student = "student";
+    public const string Teacher = "teacher";
+    public static readonly string[] SelfAssignable = [Student, Teacher];
 }
 
 /// <summary>
@@ -94,4 +102,55 @@ public class PlacementResult
     public Guid UserId { get; set; }
     public required string ResultJson { get; set; }
     public DateTime CompletedAt { get; set; }
+}
+
+/// <summary>A teacher's class. Students join with the invite code.</summary>
+public class Classroom
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TeacherId { get; set; }
+    public required string Name { get; set; }
+    public required string InviteCode { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+/// <summary>
+/// A student's membership of a class. Joining is the student's consent
+/// for the class teacher to see their CamPath progress.
+/// </summary>
+public class ClassMembership
+{
+    public int Id { get; set; }
+    public Guid ClassroomId { get; set; }
+    public Guid StudentId { get; set; }
+    public DateTime JoinedAt { get; set; } = DateTime.UtcNow;
+}
+
+public static class AssignmentTargetTypes
+{
+    public const string Lesson = "lesson";
+    public const string MixedTest = "mixed_test";
+    public const string ProgressCheck = "progress_check";
+    public static readonly string[] All = [Lesson, MixedTest, ProgressCheck];
+}
+
+/// <summary>
+/// Work set for a whole class. Completion is never stored — it is
+/// derived from each student's synced progress when read, so it can't
+/// drift out of date.
+/// </summary>
+public class Assignment
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid ClassroomId { get; set; }
+    /// <summary>lesson | mixed_test | progress_check</summary>
+    public required string TargetType { get; set; }
+    /// <summary>Lesson id ("b2-grammar-1"), test key ("b2-pre-advanced:test-1")
+    /// or level slug for a Progress Check — the same keys the progress
+    /// sync stores.</summary>
+    public required string TargetKey { get; set; }
+    public required string LevelSlug { get; set; }
+    public required string Title { get; set; }
+    public DateOnly? DueDate { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

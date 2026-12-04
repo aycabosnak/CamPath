@@ -36,15 +36,19 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = jwt.GetKey(),
             ValidateLifetime = true,
+            RoleClaimType = "role",
+            NameClaimType = "name",
             ClockSkew = TimeSpan.FromMinutes(1),
         };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(o =>
+    o.AddPolicy(AuthPolicies.Teacher, p => p.RequireRole(Roles.Teacher)));
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<ProgressSyncService>();
+builder.Services.AddScoped<ClassroomService>();
 
 // ------------------------------------------------------ rate limiting
 // Login/register are the endpoints worth brute-forcing, so they get a
@@ -125,6 +129,11 @@ app.Run();
 public static class RateLimitPolicies
 {
     public const string Auth = "auth";
+}
+
+public static class AuthPolicies
+{
+    public const string Teacher = "teacher";
 }
 
 // Exposed for WebApplicationFactory in the integration tests.

@@ -37,6 +37,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [role, setRole] = useState<"student" | "teacher">("student");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [lastSynced, setLastSynced] = useState<string | null>(null);
@@ -64,13 +65,13 @@ export default function LoginPage() {
       const outcome =
         mode === "signIn"
           ? await signIn(email.trim(), password)
-          : await signUp(email.trim(), password, displayName.trim());
+          : await signUp(email.trim(), password, displayName.trim(), role);
       if (outcome.status === "failed") {
         // Signed in, but the first sync didn't go through — say so honestly.
         setSyncNote(`Signed in, but syncing failed: ${outcome.message} We'll retry automatically.`);
         return;
       }
-      router.push("/my-journey");
+      router.push(readSession()?.user.role === "teacher" ? "/teacher/classes" : "/my-journey");
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -111,7 +112,9 @@ export default function LoginPage() {
         <h1 className="text-h1 mb-6">Hi, {session.user.displayName}.</h1>
         <Card className="mb-6">
           <p className="card-eyebrow mb-1">Signed in as</p>
-          <p className="text-body mb-4">{session.user.email}</p>
+          <p className="text-body mb-4">
+            {session.user.email} · {session.user.role === "teacher" ? "Teacher" : "Student"}
+          </p>
           <p className="card-eyebrow mb-1">Progress sync</p>
           <p className="text-body">
             {lastSynced ? `Last synced ${formatDate(lastSynced)}` : "Not synced yet on this device."}
@@ -123,9 +126,15 @@ export default function LoginPage() {
           </Card>
         )}
         <div className="flex flex-wrap gap-3">
-          <Link href="/my-journey">
-            <Button variant="primary" size="lg">Go to My Journey</Button>
-          </Link>
+          {session.user.role === "teacher" ? (
+            <Link href="/teacher/classes">
+              <Button variant="primary" size="lg">Your classes</Button>
+            </Link>
+          ) : (
+            <Link href="/my-journey">
+              <Button variant="primary" size="lg">Go to My Journey</Button>
+            </Link>
+          )}
           <Button variant="secondary" size="lg" onClick={handleSyncNow} disabled={busy}>
             {busy ? "Syncing…" : "Sync now"}
           </Button>
@@ -169,6 +178,24 @@ export default function LoginPage() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
+        {mode === "signUp" && (
+          <fieldset className="mb-4" style={{ border: 0, padding: 0, margin: "0 0 16px" }}>
+            <legend className="field-label mb-2">I&apos;m a…</legend>
+            <div className="flex gap-6">
+              {(["student", "teacher"] as const).map((r) => (
+                <label key={r} className="text-body flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} />
+                  {r === "student" ? "Student" : "Teacher"}
+                </label>
+              ))}
+            </div>
+            {role === "teacher" && (
+              <p className="text-caption mt-2">
+                Teacher accounts can create classes and see the progress of students who join them.
+              </p>
+            )}
+          </fieldset>
+        )}
         {mode === "signUp" && (
           <TextField
             label="Name"

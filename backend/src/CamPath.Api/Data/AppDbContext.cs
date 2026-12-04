@@ -14,6 +14,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<StudyDay> StudyDays => Set<StudyDay>();
     public DbSet<SkillMastery> SkillMasteries => Set<SkillMastery>();
     public DbSet<PlacementResult> PlacementResults => Set<PlacementResult>();
+    public DbSet<Classroom> Classrooms => Set<Classroom>();
+    public DbSet<ClassMembership> ClassMemberships => Set<ClassMembership>();
+    public DbSet<Assignment> Assignments => Set<Assignment>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -22,6 +25,32 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(u => u.Email).IsUnique();
             e.Property(u => u.Email).HasMaxLength(254);
             e.Property(u => u.DisplayName).HasMaxLength(60);
+            e.Property(u => u.Role).HasMaxLength(20).HasDefaultValue(Roles.Student);
+        });
+
+        b.Entity<Classroom>(e =>
+        {
+            e.HasIndex(c => c.InviteCode).IsUnique();
+            e.HasIndex(c => c.TeacherId);
+            e.Property(c => c.Name).HasMaxLength(80);
+            e.Property(c => c.InviteCode).HasMaxLength(12);
+            e.HasOne<User>().WithMany().HasForeignKey(c => c.TeacherId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<ClassMembership>(e =>
+        {
+            e.HasIndex(m => new { m.ClassroomId, m.StudentId }).IsUnique();
+            e.HasIndex(m => m.StudentId);
+            e.HasOne<Classroom>().WithMany().HasForeignKey(m => m.ClassroomId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(m => m.StudentId).OnDelete(DeleteBehavior.Cascade);
+        });
+        b.Entity<Assignment>(e =>
+        {
+            e.HasIndex(a => a.ClassroomId);
+            e.Property(a => a.TargetType).HasMaxLength(20);
+            e.Property(a => a.TargetKey).HasMaxLength(100);
+            e.Property(a => a.LevelSlug).HasMaxLength(100);
+            e.Property(a => a.Title).HasMaxLength(160);
+            e.HasOne<Classroom>().WithMany().HasForeignKey(a => a.ClassroomId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // Every progress row belongs to a user and disappears with them.

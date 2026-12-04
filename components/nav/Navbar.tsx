@@ -72,7 +72,15 @@ export function Navbar() {
 
       <div className="flex flex-wrap items-center gap-6">
         <ul className="flex flex-wrap items-center gap-6" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {NAV_LINKS.map((link) => {
+          {[
+            ...NAV_LINKS,
+            // Signed-in extras: students get their classes, teachers their area.
+            ...(session?.user.role === "teacher"
+              ? [{ label: "Teacher", href: "/teacher/classes", match: (p: string) => p.startsWith("/teacher") }]
+              : session
+                ? [{ label: "My Classes", href: "/my-classes", match: (p: string) => p.startsWith("/my-classes") }]
+                : []),
+          ].map((link) => {
             const active = link.match(pathname);
             return (
               <li key={link.href}>

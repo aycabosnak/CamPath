@@ -22,7 +22,7 @@ The database (`campath.db`) is created and migrated automatically on startup.
 dotnet test
 ```
 
-24 integration tests boot the real API in memory (`WebApplicationFactory`) against an in-memory SQLite database — real SQL, real unique indexes, real migrations. They cover registration, login, token validation, rate limiting, and every sync merge rule.
+36 integration tests boot the real API in memory (`WebApplicationFactory`) against an in-memory SQLite database — real SQL, real unique indexes, real migrations. They cover registration, roles, login, token validation, rate limiting, every sync merge rule, and class access control (teacher isolation, join/leave/remove, assignment completion).
 
 ## Endpoints
 
@@ -34,6 +34,20 @@ dotnet test
 | GET | `/api/progress` | JWT | Full progress state |
 | PUT | `/api/progress/sync` | JWT | Merge this device's state into the account, return merged state |
 | GET | `/api/health` | – | Liveness + database check |
+| GET / POST | `/api/teacher/classes` | Teacher | List / create classes (each gets a 6-character join code) |
+| GET / PATCH / DELETE | `/api/teacher/classes/{id}` | Teacher | Roster with per-student progress + assignments with completion |
+| GET / DELETE | `/api/teacher/classes/{id}/students/{studentId}` | Teacher | One student's full progress / remove from class |
+| POST / DELETE | `/api/teacher/classes/{id}/assignments[/{assignmentId}]` | Teacher | Assign a lesson, Mixed Test or Progress Check to the class |
+| GET | `/api/classes/mine` | JWT | Classes the caller joined, with assignments and completion |
+| POST | `/api/classes/join` | JWT | Join with a code (rate limited) |
+| DELETE | `/api/classes/{id}/membership` | JWT | Leave a class |
+
+## Classes & assignments
+
+- **Roles:** accounts are `student` (default) or `teacher`, chosen at sign-up and carried in the JWT `role` claim; teacher endpoints use an ASP.NET Core role policy.
+- **Privacy:** a teacher sees a student's progress only while that student is in one of the teacher's classes, and students join only by entering the code themselves. Every teacher query is scoped to classes the caller owns — another teacher's class answers 404, so it can't even be probed.
+- **Completion is derived, not stored:** an assignment's target uses the same keys the progress sync stores (lesson id, `level:test-1`, level slug), so "done" is looked up from each student's synced progress at read time and can never drift.
+- **Join codes:** 6 characters from an alphabet without look-alikes (no 0/O, 1/I/L), generated with a cryptographic RNG; the join endpoint shares the auth rate limit so codes can't be brute-forced.
 
 ## How sync works
 
@@ -70,8 +84,8 @@ docker run -p 5080:8080 -e Jwt__SigningKey="<32+ random bytes>" -v campath-data:
 
 ```
 src/CamPath.Api/
-  Controllers/   AuthController, ProgressController
-  Services/      TokenService (JWT), ProgressSyncService (merge rules)
+  Controllers/   AuthController, ProgressController, TeacherController, ClassesController
+  Services/      TokenService (JWT), ProgressSyncService (merge rules), ClassroomService
   Domain/        Entities
   Data/          AppDbContext + EF Core migrations
   Contracts/     Request/response DTOs (mirror the frontend's ProgressState)
@@ -81,4 +95,4 @@ tests/CamPath.Api.Tests/
 
 ## Not built yet
 
-Refresh tokens, password reset, email verification, teacher/class endpoints. See `docs/PROJECT_STATUS.md`.
+Refresh tokens, password reset, email verification, writing review for teachers. See `docs/PROJECT_STATUS.md`.
