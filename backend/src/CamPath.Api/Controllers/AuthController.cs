@@ -28,7 +28,11 @@ public class AuthController(AppDbContext db, IPasswordHasher<User> hasher, IToke
         if (await db.Users.AnyAsync(u => u.Email == email, ct))
             return Conflict(new ErrorResponse("An account with this email already exists."));
 
-        var user = new User { Email = email, DisplayName = request.DisplayName.Trim() };
+        var role = (request.Role ?? Roles.Student).Trim().ToLowerInvariant();
+        if (!Roles.SelfAssignable.Contains(role))
+            return BadRequest(new ErrorResponse("Role must be 'student' or 'teacher'."));
+
+        var user = new User { Email = email, DisplayName = request.DisplayName.Trim(), Role = role };
         user.PasswordHash = hasher.HashPassword(user, request.Password);
         db.Users.Add(user);
         await db.SaveChangesAsync(ct);
@@ -79,7 +83,7 @@ public class AuthController(AppDbContext db, IPasswordHasher<User> hasher, IToke
         return new AuthResponse(token, expires, ToDto(user));
     }
 
-    private static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.CreatedAt);
+    private static UserDto ToDto(User u) => new(u.Id, u.Email, u.DisplayName, u.Role, u.CreatedAt);
 
     private static string NormaliseEmail(string email) => email.Trim().ToLowerInvariant();
 }

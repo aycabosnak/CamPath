@@ -25,6 +25,13 @@
 - **B2 Pre-Advanced:** Same structure — The Passive Voice, Work & Careers, Understanding the Writer's Attitude, Linking Devices (Contrast & Addition); 1 Mixed Test, 1 Progress Check. Every assessment item traced to a lesson objective; all three Reading texts (lesson cinema review, Mixed Test hotel review, Progress Check banking app) are different scenarios with different structure.
 - **C1 Advanced:** Same structure — Inversion for Emphasis, Idiomatic Expressions, Following an Argument (Claim & Concession), Academic Register & Hedging; 1 Mixed Test, 1 Progress Check. Same audit as B2. Progress Check reading uses an unmarked concession ("This is undoubtedly true") — harder framing of the taught skill, not new content.
 
+## Teacher Panel (2026-12)
+
+- **Teachers:** sign up as a teacher → create classes (6-character join code) → class page with roster (placement level, lessons done, assignments done, last active, skill-mastery heatmap) → per-student progress page → assign lessons / Mixed Tests / Progress Checks with optional due dates and see completion per assignment.
+- **Students:** *My Classes* page → join with a code (consent text shown) → see assignments with done/overdue status and a direct link to each → leave any time.
+- **Backend:** `ClassroomService`, `TeacherController`, `ClassesController`, migration `TeacherClasses`; 12 new integration tests (36 total).
+- **Still placeholder in the teacher area:** Reports and Writing Submissions (pages now say so plainly).
+
 ## Accounts & Sync (2026-11)
 
 - **Backend:** `backend/` — ASP.NET Core 8 Web API, EF Core + SQLite, JWT auth, 24 xUnit integration tests. See `backend/README.md`.
@@ -42,7 +49,8 @@
 - **Placement Test is heuristic, not psychometric.** A threshold-based average, not a calibrated adaptive instrument. Flagged explicitly, not fixed.
 - **Accounts are optional and minimal.** Email + password only: no refresh tokens (sessions last 7 days, then sign in again), no password reset, no email verification.
 - **Signing in on a shared device merges that device's local progress into the account.** Signing out keeps local progress, so the next person to sign in on the same browser would inherit it. Fine for personal devices; a "start fresh" option is needed before classroom use.
-- **Teacher area and other api-client modules (learn, practice, writing, certificates, teacher) still have no backend** — only auth and progress do.
+- **Anyone can sign up as a teacher.** Safe because a teacher only sees students who chose to join with their code, but a verified-teacher step is needed before real schools use it.
+- **Some api-client modules (learn, practice, writing, certificates) still have no backend** — auth, progress and classes do.
 - **Legacy Study Path still exists, unmigrated.** 3 lessons (unit-1/2/3), tied to CamPath Stage, not the Level Curriculum. Still shown in My Journey, still functional, but not expanded and not reconciled into one system.
 - **Each level has one lesson per skill** (4 lessons A1–C1). Depth per level is still thin compared with a real course; breadth now covers A1 to C1.
 - **No C2 level.** A Master-stage Placement result still falls back to C1 Advanced.
@@ -67,7 +75,7 @@
 ## Deferred Features
 
 - Refresh tokens, password reset, email verification
-- Backend for teacher features (classes, assignments, writing review)
+- Teacher reports export and writing review
 - Recorded (human) audio for Listening — optional upgrade path, see TechnicalDecisions.md
 - Speaking: Shadow and Record steps (Listen & Repeat is built)
 - Real Mock Exams

@@ -1,7 +1,17 @@
 /**
- * Teacher Layout — route group layout
- * Role-gated: middleware redirects non-teachers. Renders teacher-only navbar variant (Dashboard, Classes, Assignments — no Level Test CTA).
+ * Teacher Layout — same Navbar/Footer as the learner pages. Access is
+ * checked per page by <TeacherGate> (client-side session) and, for real,
+ * by the API on every request.
  */
+import { Navbar } from "@/components/nav/Navbar";
+import { Footer } from "@/components/nav/Footer";
+
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <Navbar />
+      {children}
+      <Footer />
+    </>
+  );
 }

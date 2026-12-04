@@ -13,14 +13,16 @@ public record RegisterRequest(
      MinLength(8, ErrorMessage = "Password must be at least 8 characters."),
      MaxLength(128, ErrorMessage = "Password must be at most 128 characters.")] string Password,
     [Required(ErrorMessage = "Name is required."),
-     MaxLength(60, ErrorMessage = "Name must be at most 60 characters.")] string DisplayName);
+     MaxLength(60, ErrorMessage = "Name must be at most 60 characters.")] string DisplayName,
+    /// <summary>"student" (default) or "teacher".</summary>
+    string? Role = null);
 
 public record LoginRequest(
     [Required(ErrorMessage = "Email is required."),
      EmailAddress(ErrorMessage = "Enter a valid email address.")] string Email,
     [Required(ErrorMessage = "Password is required.")] string Password);
 
-public record UserDto(Guid Id, string Email, string DisplayName, DateTime CreatedAt);
+public record UserDto(Guid Id, string Email, string DisplayName, string Role, DateTime CreatedAt);
 
 public record AuthResponse(string AccessToken, DateTime ExpiresAt, UserDto User);
 
@@ -94,3 +96,51 @@ public class SyncResponse
     public PlacementDto? Placement { get; set; }
     public DateTime SyncedAt { get; set; }
 }
+
+// ------------------------------------------------------------- Classes
+
+public record CreateClassRequest(
+    [Required(ErrorMessage = "Class name is required."),
+     MaxLength(80, ErrorMessage = "Class name must be at most 80 characters.")] string Name);
+
+public record JoinClassRequest(
+    [Required(ErrorMessage = "Enter the class code."),
+     MaxLength(12)] string InviteCode);
+
+public record CreateAssignmentRequest(
+    [Required] string TargetType,
+    [Required, MaxLength(100)] string TargetKey,
+    [Required, MaxLength(100)] string LevelSlug,
+    [Required, MaxLength(160)] string Title,
+    DateOnly? DueDate);
+
+public record ClassSummaryDto(Guid Id, string Name, string InviteCode, int StudentCount, int AssignmentCount, DateTime CreatedAt);
+
+public record AssignmentDto(
+    Guid Id, string TargetType, string TargetKey, string LevelSlug, string Title,
+    DateOnly? DueDate, DateTime CreatedAt, int CompletedCount, int StudentCount);
+
+public record StudentSummaryDto(
+    Guid Id,
+    string DisplayName,
+    string Email,
+    DateTime JoinedAt,
+    /// <summary>CEFR level from the student's latest Placement Test, if any.</summary>
+    string? PlacementCefr,
+    int LessonsCompleted,
+    DateOnly? LastStudyDay,
+    Dictionary<string, int> Mastery,
+    int AssignmentsCompleted);
+
+public record ClassDetailDto(
+    Guid Id, string Name, string InviteCode, DateTime CreatedAt,
+    List<StudentSummaryDto> Students, List<AssignmentDto> Assignments);
+
+public record StudentDetailDto(StudentSummaryDto Student, SyncResponse Progress, List<AssignmentDto> Assignments);
+
+/// <summary>A class as seen by a student who joined it.</summary>
+public record StudentClassDto(Guid Id, string Name, string TeacherName, DateTime JoinedAt, List<StudentAssignmentDto> Assignments);
+
+public record StudentAssignmentDto(
+    Guid Id, string TargetType, string TargetKey, string LevelSlug, string Title,
+    DateOnly? DueDate, bool Completed);

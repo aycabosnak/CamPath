@@ -22,7 +22,12 @@ export function login(email: string, password: string) {
   });
 }
 
-export function register(params: { email: string; password: string; displayName: string }) {
+export function register(params: {
+  email: string;
+  password: string;
+  displayName: string;
+  role?: "student" | "teacher";
+}) {
   return apiRequest<AuthResponse>("/auth/register", {
     method: "POST",
     body: params,

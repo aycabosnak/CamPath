@@ -13,11 +13,16 @@
 - **Listening & Speaking in the browser** — audio generated with the Web Speech API (multi-voice dialogues, slower playback); speaking practice uses speech recognition and highlights the words that weren't recognised.
 - **Progress tracking** — My Journey dashboard, mastery by skill, milestones, recommended next step. Nothing is ever locked.
 - **Accounts & sync** — optional sign-up; progress made offline on any device is merged into the account.
+- **Teacher panel** — teachers create classes and share a join code; the class page shows every student's placement level, lessons, last activity and a skill-mastery heatmap. Teachers assign lessons, Mixed Tests or Progress Checks and watch completion fill in as students work.
 - **Assessment rules enforced in content** — every test item traces back to a taught lesson, and no test reuses a lesson's reading or listening text ([docs/AssessmentDesign.md](docs/AssessmentDesign.md)).
 
 | Learning path | Listening lesson | Speaking practice |
 |---|---|---|
 | ![C1 learning path](docs/screenshots/learning-path.png) | ![Listening lesson](docs/screenshots/listening.png) | ![Speaking feedback](docs/screenshots/speaking.png) |
+
+| Teacher: class roster & assignments | Student: My Classes |
+|---|---|
+| ![Teacher class page](docs/screenshots/teacher-class.png) | ![Student classes page](docs/screenshots/student-classes.png) |
 
 ## Tech stack
 
@@ -61,7 +66,7 @@ The web app runs without the API too; the API adds sign-in and sync. Listening a
 ## Tests
 
 ```bash
-cd backend && dotnet test     # 24 integration tests: auth, rate limiting, every sync merge rule
+cd backend && dotnet test     # 36 integration tests: auth, roles, sync merge rules, class access control
 npx tsc --noEmit              # frontend type-check
 ```
 
