@@ -64,8 +64,9 @@ public class ProgressStateDto
     public Dictionary<string, ScoreRecordDto> ProgressChecks { get; set; } = new();
     public List<MilestoneDto> Milestones { get; set; } = new();
 
-    /// <summary>Output only — always recomputed from lesson minutes, so two
-    /// devices can never double-count study time.</summary>
+    /// <summary>Lesson minutes are recomputed server-side; anything above the
+    /// client's lesson minutes is treated as practice time (kept as a max), so
+    /// two devices can never double-count study time.</summary>
     public int StudyTimeMinutes { get; set; }
 
     /// <summary>ISO dates (yyyy-MM-dd).</summary>

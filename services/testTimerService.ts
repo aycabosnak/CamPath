@@ -17,15 +17,17 @@
  * depends on how many ticks actually fired, only on wall-clock time.
  */
 import type { PlacementAnswerMap } from "@/services/placementTestService";
-import { STORAGE_KEYS } from "@/constants/storageKeys";
 
-const SESSION_KEY = STORAGE_KEYS.placementSession;
+const SESSION_KEY = "campath_level_test_session";
 export const TEST_DURATION_MS = 15 * 60 * 1000;
 
 export interface TimedTestSession {
   deadline: number; // epoch ms
   index: number;
   answers: PlacementAnswerMap;
+  /** Placement Listening plays used, keyed by question id. Optional so
+   *  sessions saved before this field still resume cleanly. */
+  listeningPlays?: Record<string, number>;
 }
 
 export function readSession(): TimedTestSession | null {
@@ -53,6 +55,7 @@ export function createNewSession(): TimedTestSession {
     deadline: Date.now() + TEST_DURATION_MS,
     index: 0,
     answers: {},
+    listeningPlays: {},
   };
   writeSession(session);
   return session;

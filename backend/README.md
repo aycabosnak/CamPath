@@ -22,7 +22,7 @@ The database (`campath.db`) is created and migrated automatically on startup.
 dotnet test
 ```
 
-36 integration tests boot the real API in memory (`WebApplicationFactory`) against an in-memory SQLite database — real SQL, real unique indexes, real migrations. They cover registration, roles, login, token validation, rate limiting, every sync merge rule, and class access control (teacher isolation, join/leave/remove, assignment completion).
+37 integration tests boot the real API in memory (`WebApplicationFactory`) against an in-memory SQLite database — real SQL, real unique indexes, real migrations. They cover registration, roles, login, token validation, rate limiting, every sync merge rule, and class access control (teacher isolation, join/leave/remove, assignment completion).
 
 ## Endpoints
 

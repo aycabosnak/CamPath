@@ -24,7 +24,8 @@ namespace CamPath.Api.Services;
 /// <item>Study days — set union.</item>
 /// <item>Mastery — per skill, latest masteryUpdatedAt wins.</item>
 /// <item>Placement result — latest completedAt wins.</item>
-/// <item>Study time — never merged; recomputed as the sum of lesson minutes.</item>
+/// <item>Study time — lesson minutes are recomputed from completions (never
+///   double-counted); practice minutes are kept as the largest reported value.</item>
 /// </list>
 /// </summary>
 public class ProgressSyncService(AppDbContext db, TimeProvider clock)
@@ -54,6 +55,7 @@ public class ProgressSyncService(AppDbContext db, TimeProvider clock)
         await MergeStudyDaysAsync(userId, p.StudyDates, ct);
         await MergeMasteryAsync(userId, p.MasteryOverrides, p.MasteryUpdatedAt, ct);
         if (request.Placement is not null) await MergePlacementAsync(userId, request.Placement, ct);
+        await MergePracticeMinutesAsync(userId, p, ct);
 
         await db.SaveChangesAsync(ct);
         return await BuildResponseAsync(userId, ct);
@@ -217,6 +219,20 @@ public class ProgressSyncService(AppDbContext db, TimeProvider clock)
             (row.CompletedAt, row.ResultJson) = (at, dto.Result.GetRawText());
     }
 
+    /// <summary>
+    /// The client's study time = its lesson minutes + practice minutes. Lesson
+    /// minutes are recomputed from completions; the remainder is practice time,
+    /// which has no per-session record, so it is kept as a max (never summed).
+    /// </summary>
+    private async Task MergePracticeMinutesAsync(Guid userId, ProgressStateDto p, CancellationToken ct)
+    {
+        var clientLessonMinutes = p.Completions.Values.Concat(p.CurriculumCompletions.Values).Sum(c => Math.Clamp(c.MinutesSpent, 0, 600));
+        var clientPractice = Math.Clamp(p.StudyTimeMinutes - clientLessonMinutes, 0, 100_000);
+        if (clientPractice == 0) return;
+        var user = await db.Users.FirstAsync(u => u.Id == userId, ct);
+        if (clientPractice > user.PracticeMinutes) user.PracticeMinutes = clientPractice;
+    }
+
     // -------------------------------------------------------------- read-out
 
     private async Task<SyncResponse> BuildResponseAsync(Guid userId, CancellationToken ct)
@@ -228,6 +244,7 @@ public class ProgressSyncService(AppDbContext db, TimeProvider clock)
         var days = await db.StudyDays.AsNoTracking().Where(x => x.UserId == userId).Select(x => x.Date).ToListAsync(ct);
         var mastery = await db.SkillMasteries.AsNoTracking().Where(x => x.UserId == userId).ToListAsync(ct);
         var placement = await db.PlacementResults.AsNoTracking().FirstOrDefaultAsync(x => x.UserId == userId, ct);
+        var practiceMinutes = await db.Users.Where(u => u.Id == userId).Select(u => u.PracticeMinutes).FirstOrDefaultAsync(ct);
 
         LessonCompletionDto ToDto(LessonCompletion l) =>
             new() { CompletedAt = l.CompletedAt, CorrectFirstTry = l.CorrectFirstTry, MinutesSpent = l.MinutesSpent };
@@ -243,7 +260,7 @@ public class ProgressSyncService(AppDbContext db, TimeProvider clock)
             Milestones = milestones.OrderBy(m => m.AchievedAt)
                 .Select(m => new MilestoneDto { Id = m.LevelSlug, Label = m.Label, AchievedAt = m.AchievedAt, IsBridge = m.IsBridge })
                 .ToList(),
-            StudyTimeMinutes = lessons.Sum(l => l.MinutesSpent),
+            StudyTimeMinutes = lessons.Sum(l => l.MinutesSpent) + practiceMinutes,
             StudyDates = days.OrderBy(d => d).Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).ToList(),
             MasteryOverrides = mastery.ToDictionary(m => m.Skill, m => m.Percentage),
             MasteryUpdatedAt = mastery.Where(m => m.UpdatedAt > Oldest).ToDictionary(m => m.Skill, m => m.UpdatedAt),

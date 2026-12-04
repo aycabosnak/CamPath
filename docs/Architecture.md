@@ -6,7 +6,7 @@
 
 ## 1. Overall Application Architecture
 
-CamPath is a Next.js 14 (App Router) application that runs client-side against `localStorage`, plus an optional ASP.NET Core 8 API (`backend/`) for accounts and cross-device progress sync. Signed out, the app is fully local; signed in, `services/syncService.ts` merges local progress with the account (see `backend/README.md`). Every service in `services/` is written as if it were already talking to a real API (`async` functions, typed responses), specifically so that swapping `localStorage` reads for real `fetch` calls later touches only the inside of these service files, never the pages or components that call them.
+CamPath is a Next.js 14 (App Router) application, currently running entirely client-side against `localStorage` as its persistence layer — there is no real backend yet. Every service in `services/` is written as if it were already talking to a real API (`async` functions, typed responses), specifically so that swapping `localStorage` reads for real `fetch` calls later touches only the inside of these service files, never the pages or components that call them.
 
 ```
 Browser
@@ -83,7 +83,7 @@ A technical note worth documenting explicitly: `unit-1/2/3` (static routes, unde
 | `unitLessonService.ts` | Legacy Study Path lesson accessor | Reads `lib/mock-data/unitLessons.ts` |
 | `readinessCalculator.ts` | **Unused today.** Built ahead of the not-yet-implemented Mock Exam feature (converts a future `MockExamSession.overall_result` enum into the UI's `ReadinessStatus`). Left in place intentionally — see `PROJECT_STATUS.md`. |
 
-**Storage keys:** every localStorage key is defined once in `constants/storageKeys.ts` (the earlier duplicated `RESULTS_STORAGE_KEY` was collapsed there when the sync layer became a third consumer).
+Placement result persistence uses `PLACEMENT_RESULT_STORAGE_KEY` from `constants/storageKeys.ts`. The stored string remains `"campath_level_test_result"`; only the declaration was centralized.
 
 ---
 
@@ -157,3 +157,7 @@ The single most important scalability property in the codebase: **`myJourneyServ
 | Lesson/test/progress-check completion | `localStorage["campath_progress_state"]`, owned exclusively by `progressService.ts` |
 | Level content (lessons, tests, progress checks) | Static TypeScript data in `lib/mock-data/*.ts` — never mutated at runtime |
 | Level metadata (names, CEFR, bridge text) | `constants/testLevels.ts` |
+
+## Accounts, sync and classes (2026-12)
+
+An optional ASP.NET Core 8 API lives in `backend/`. Signed out, the app is fully local. Signed in, `services/syncService.ts` (mounted via `components/auth/SyncAgent.tsx`) merges the localStorage `ProgressState` with the account; teacher pages and `/my-classes` call the API through `lib/api-client/teacher.ts` and `classes.ts`. Browser speech lives only in `services/speechService.ts`. See `backend/README.md`.

@@ -10,11 +10,12 @@
 
 - **Placement Test** — 12 mixed-format questions with a 15-minute timer (survives a page refresh), giving a CEFR level, per-skill mastery and a study plan.
 - **A1 → C1 curriculum** — six levels, each with Grammar, Vocabulary, Reading, Listening, Writing and Speaking lessons, a Mixed Test and a Progress Check.
-- **Listening & Speaking in the browser** — audio generated with the Web Speech API (multi-voice dialogues, slower playback); speaking practice uses speech recognition and highlights the words that weren't recognised.
+- **Listening & Speaking** — recorded audio for the Placement Test and Listening Practice; every level also has browser-voiced Listening lessons and listening items in its tests. Speaking practice uses speech recognition and highlights the words that weren't recognised.
+- **Focused Practice** — skill-by-skill practice banks per level, blended into mastery once a Placement result exists.
 - **Progress tracking** — My Journey dashboard, mastery by skill, milestones, recommended next step. Nothing is ever locked.
 - **Accounts & sync** — optional sign-up; progress made offline on any device is merged into the account.
 - **Teacher panel** — teachers create classes and share a join code; the class page shows every student's placement level, lessons, last activity and a skill-mastery heatmap. Teachers assign lessons, Mixed Tests or Progress Checks and watch completion fill in as students work.
-- **Assessment rules enforced in content** — every test item traces back to a taught lesson, and no test reuses a lesson's reading or listening text ([docs/AssessmentDesign.md](docs/AssessmentDesign.md)).
+- **Content gate** — `npm run validate:content` checks every question's IDs, answers, explanations, audio paths and routes; every test item traces back to a taught lesson ([docs/AssessmentDesign.md](docs/AssessmentDesign.md)).
 
 | Learning path | Listening lesson | Speaking practice |
 |---|---|---|
@@ -66,7 +67,8 @@ The web app runs without the API too; the API adds sign-in and sync. Listening a
 ## Tests
 
 ```bash
-cd backend && dotnet test     # 36 integration tests: auth, roles, sync merge rules, class access control
+cd backend && dotnet test     # 37 integration tests: auth, roles, sync merge rules, class access control
+npm run validate:content      # content gate: 307 questions
 npx tsc --noEmit              # frontend type-check
 ```
 

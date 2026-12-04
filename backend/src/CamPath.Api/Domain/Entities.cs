@@ -8,6 +8,13 @@ public class User
     public required string DisplayName { get; set; }
     public string PasswordHash { get; set; } = string.Empty;
     public string Role { get; set; } = Roles.Student;
+
+    /// <summary>
+    /// Study time that isn't tied to a lesson (practice sessions). Kept as the
+    /// largest value any device has reported, so repeated syncs never inflate
+    /// it — at the cost of undercounting practice done on two devices.
+    /// </summary>
+    public int PracticeMinutes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 

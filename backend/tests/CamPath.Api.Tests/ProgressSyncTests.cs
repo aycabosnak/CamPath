@@ -47,7 +47,7 @@ public class ProgressSyncTests(CamPathApiFactory factory) : IClassFixture<CamPat
         {
             CurriculumCompletions = { ["a1-grammar-1"] = Lesson("2026-11-01T10:00:00Z", 4) },
             Completions = { ["unit-1"] = Lesson("2026-11-01T11:00:00Z", 6) },
-            StudyTimeMinutes = 999, // client value is ignored
+            StudyTimeMinutes = 25, // 10 lesson minutes + 15 practice
             StudyDates = ["2026-11-01"],
         };
 
@@ -57,7 +57,25 @@ public class ProgressSyncTests(CamPathApiFactory factory) : IClassFixture<CamPat
         Assert.Single(second.Progress.CurriculumCompletions);
         Assert.Single(second.Progress.Completions);
         Assert.Single(second.Progress.StudyDates);
-        Assert.Equal(10, second.Progress.StudyTimeMinutes);
+        Assert.Equal(25, second.Progress.StudyTimeMinutes); // not 50
+    }
+
+    [Fact]
+    public async Task Practice_minutes_are_kept_without_double_counting()
+    {
+        var client = await factory.CreateSignedInClientAsync();
+        var state = new ProgressStateDto
+        {
+            CurriculumCompletions = { ["a1-grammar-1"] = Lesson("2026-11-01T10:00:00Z", 4) },
+            StudyTimeMinutes = 14, // 4 lesson + 10 practice
+        };
+
+        await SyncAsync(client, state);
+        var again = await SyncAsync(client, state);
+        Assert.Equal(14, again.Progress.StudyTimeMinutes);
+
+        state.StudyTimeMinutes = 9; // an older device reporting less practice
+        Assert.Equal(14, (await SyncAsync(client, state)).Progress.StudyTimeMinutes);
     }
 
     [Fact]

@@ -10,15 +10,13 @@
 |---|---|---|
 | A1 Elementary | `a1-elementary` | **Complete reference template** — 4 lessons, 1 Mixed Test, 1 Progress Check, educationally audited |
 | A2 Pre-Intermediate | `a2-pre-intermediate` | **Complete** — same structure as A1, educationally audited and aligned |
-| B1 Intermediate | `b1-intermediate` | Partial — 3 legacy Study Path lessons + 1 Mixed Test exist, but predate the Level Curriculum system and have not been through the alignment audit |
+| B1 Intermediate | `b1-intermediate` | **Complete** — 4 lessons (Grammar/Vocabulary/Reading/Writing), 1 Mixed Test, 1 Progress Check |
 | B1+ (Bridge) | `b1-plus-upper-intermediate` | **Complete** — same 4-lesson/Mixed Test/Bridge Check structure, proactively audited for passage reuse before release |
-| B2 Pre-Advanced | `b2-pre-advanced` | **Complete** — Passive Voice, Work & Careers, Understanding the Writer's Attitude, Linking Devices (Contrast & Addition); 1 Mixed Test, 1 Progress Check; audited for alignment and passage reuse before release |
-| C1 Advanced | `c1-advanced` | **Complete** — Inversion for Emphasis, Idiomatic Expressions, Claim & Concession, Academic Register & Hedging; 1 Mixed Test, 1 Progress Check; audited for alignment and passage reuse before release |
-| Grammar Shorts | `grammar-shorts` | Metadata only, no content — see Section 4 for what this is *for* |
+| B2 Upper-Intermediate | `b2-pre-advanced` | **Complete** — 7 lessons (4 Grammar, Vocabulary, Reading, Writing), 1 Mixed Test, 1 Progress Check |
+| C1 Advanced | `c1-advanced` | **Complete** — 6 lessons (Grammar, Vocabulary, Reading, Writing), 1 Mixed Test, 1 Progress Check |
+| Grammar Shorts | `grammar-shorts` | Coming soon — metadata only, no content — see Section 4 for what this is *for* |
 
 ---
-
-Every level from A1 to C1 also has one **Listening** lesson and one **Speaking** (Listen & Repeat) lesson — see `lib/mock-data/audioLessons.ts` and TechnicalDecisions.md.
 
 ## 2. Learning Philosophy
 
@@ -31,7 +29,7 @@ Every lesson has exactly one explicit learning objective, stated in its `complet
 ## 3. Lesson Flow — and Why This Order
 
 ```
-Lesson (Grammar → Vocabulary → Reading → Listening → Writing → Speaking)
+Lesson (Grammar → Vocabulary → Reading → Writing)
    ↓
 Guided Practice (3+ questions, inside each lesson)
    ↓
@@ -57,7 +55,7 @@ Both exist to answer "what should I practice right now," but from opposite direc
 |---|---|---|
 | Who decides the topic | The learner (they already know what they want to revisit) | The system (based on measured mastery data) |
 | Entry point | "I know exactly what I want" | "I don't know what to work on" |
-| Status today | Metadata only, no content yet | Implemented — reads `masteryBySkill`, offers the two lowest |
+| Status today | Coming soon — metadata only, no content yet | Implemented — real purpose-owned practice sessions, plus Placement-based weak-skill recommendations |
 
 These were deliberately **not** merged into one "Quick Practice" concept — doing so would collapse a content-driven lookup tool and a data-driven recommendation tool into one feature that does neither job as clearly.
 
@@ -87,3 +85,7 @@ The rule, enforced during the A2 alignment audit and intended to apply to every 
 > **Every assessment item (Mixed Test and Progress Check) must be answerable by a learner who has mastered only the lessons in that level — no external vocabulary, no untaught reading sub-skill, no unfamiliar task type.**
 
 This is checked by explicitly tracing each assessment question back to the specific lesson objective it exercises, skill by skill, before a level is considered finished. A2's Mixed Test and Progress Check both initially failed this check for Vocabulary and Reading (testing Shopping/Weather vocabulary and notice-scanning reading, neither of which was taught) and were rewritten to test only Daily Routines vocabulary and narrative-sequence reading — the two things the actual A2 lessons teach.
+
+## Listening & Speaking lessons (2026-12)
+
+Each level (A1–C1) also has one Listening lesson and one Speaking (Listen & Repeat) lesson in `lib/mock-data/audioLessons.ts`, merged into the level by `getCurriculumLessonsForLevel()`. Sequence: Grammar → Vocabulary → Reading → Listening → Writing → Speaking.
