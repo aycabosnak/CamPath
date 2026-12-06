@@ -11,6 +11,8 @@ import { TEST_LEVELS } from "@/constants/testLevels";
 import { cn } from "@/components/lib/cn";
 
 const LEVELS = TEST_LEVELS.filter((level) => level.cefr !== null);
+// Written out in full so Tailwind keeps these styles.
+const STATE_CLASS = { done: "jr-done", current: "jr-current", skipped: "jr-skipped", future: "jr-future" } as const;
 
 export function JourneyRoute({
   currentSlug,
@@ -32,7 +34,7 @@ export function JourneyRoute({
         const isStart = level.slug === startSlug;
         const state = isDone ? "done" : isCurrent ? "current" : i < currentIndex ? "skipped" : "future";
         return (
-          <li key={level.slug} className={cn("jr-stop", `jr-${state}`)}>
+          <li key={level.slug} className={cn("jr-stop", STATE_CLASS[state])}>
             <Link
               href={`/tests/${level.slug}`}
               className="jr-link"

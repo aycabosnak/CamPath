@@ -3,6 +3,8 @@
 /** Primary learner navigation. Placement remains a prominent action,
  * while Learn / Tests / Practice describe distinct product jobs. */
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n/client";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/components/lib/cn";
@@ -26,29 +28,30 @@ function useSession(): AuthSession | null {
 }
 
 // One entry for studying: every level page holds its lessons, practice
-// and tests, so separate Learn / Tests / Practice tabs only repeated the
-// same level list three times.
-const NAV_LINKS = [
-  { label: "Home", href: "/", match: (path: string) => path === "/" },
+// and tests. Labels come from the dictionary (Turkish by default).
+type NavKey = "home" | "levels" | "exams" | "journey";
+const NAV_LINKS: { key: NavKey; href: string; match: (path: string) => boolean }[] = [
+  { key: "home", href: "/", match: (path) => path === "/" },
   {
-    label: "Levels",
+    key: "levels",
     href: "/learn",
-    match: (path: string) =>
-      path.startsWith("/learn") || path.startsWith("/tests") || path.startsWith("/practice"),
+    match: (path) => path.startsWith("/learn") || path.startsWith("/tests") || path.startsWith("/practice"),
   },
-  { label: "Exams", href: "/exams", match: (path: string) => path.startsWith("/exams") },
-  { label: "My Journey", href: "/my-journey", match: (path: string) => path.startsWith("/my-journey") },
+  { key: "exams", href: "/exams", match: (path) => path.startsWith("/exams") },
+  { key: "journey", href: "/my-journey", match: (path) => path.startsWith("/my-journey") },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const session = useSession();
   // Signed-in extras: students get their classes, teachers their area.
+  const { t } = useI18n();
   const roleLinks = session
     ? session.user.role === "teacher"
-      ? [{ label: "Teacher", href: "/teacher/classes", match: (p: string) => p.startsWith("/teacher") }]
-      : [{ label: "My Classes", href: "/my-classes", match: (p: string) => p.startsWith("/my-classes") }]
+      ? [{ label: t.nav.teacher, href: "/teacher/classes", match: (p: string) => p.startsWith("/teacher") }]
+      : [{ label: t.nav.classes, href: "/my-classes", match: (p: string) => p.startsWith("/my-classes") }]
     : [];
+  const links = [...NAV_LINKS.map((l) => ({ ...l, label: t.nav[l.key] })), ...roleLinks];
 
   return (
     <nav
@@ -61,7 +64,7 @@ export function Navbar() {
         </Link>
 
         <ul className="site-nav-links">
-          {[...NAV_LINKS, ...roleLinks].map((link) => {
+          {links.map((link) => {
             const active = link.match(pathname);
             return (
               <li key={link.href}>
@@ -88,16 +91,17 @@ export function Navbar() {
           )}
           aria-current={pathname.startsWith("/level-test") ? "page" : undefined}
         >
-          Placement Test
+          {t.nav.placement}
         </Link>
         <Link
           href={session ? "/account" : "/login"}
           className="btn btn-sm btn-secondary"
           aria-current={pathname.startsWith(session ? "/account" : "/login") ? "page" : undefined}
-          aria-label={session ? `Account: ${session.user.displayName}` : undefined}
+          aria-label={session ? t.nav.account(session.user.displayName) : undefined}
         >
-          {session ? session.user.displayName : "Sign in"}
+          {session ? session.user.displayName : t.nav.signIn}
         </Link>
+        <LanguageSwitch />
       </div>
     </nav>
   );
