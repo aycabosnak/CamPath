@@ -50,7 +50,7 @@ export const en = {
   } as Record<string, string>,
 
   levelDescriptions: {
-    "a1-elementary": "Everyday phrases, the verb 'to be', family words, short notices and simple forms.",
+    "a1-elementary": "'To be' and the present simple, family and food words, short notices, emails and your favourite things.",
     "a2-pre-intermediate": "Past simple, daily routines, short stories and informal messages.",
     "b1-intermediate": "First conditional, future plans, reading for gist and detail, giving opinions.",
     "b1-plus-upper-intermediate": "Present perfect continuous, environment and technology words, for-and-against writing.",
@@ -108,6 +108,7 @@ export const en = {
     lessonsText: "Start with the lesson. Want more? Try extra practice.",
     lessonCount: (n: number) => (n === 1 ? "1 lesson" : `${n} lessons`),
     practiceOnly: "Practice only",
+    moreTest: "Another practice test",
     comingSoon: "Coming soon",
     startLesson: "Start lesson",
     extraPractice: "Extra practice",

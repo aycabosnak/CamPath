@@ -212,15 +212,17 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
         {/* ------------------------------------------------------ Learn */}
         {currentStage === "learn" ? (
           <section aria-label={T.stepLearn} className="lesson-stage">
-            <div className="lesson-concept">
-              <p className="lesson-concept-label">{T.introLabel}</p>
-              {lesson.introText ? <p className="lesson-concept-text" lang="en">{lesson.introText}</p> : null}
-              {lesson.introList ? (
-                <ul className="lesson-concept-list" lang="en">
-                  {lesson.introList.map((item) => <li key={item}>{item}</li>)}
-                </ul>
-              ) : null}
-            </div>
+            {lesson.introText || lesson.introList ? (
+              <div className="lesson-concept">
+                <p className="lesson-concept-label">{T.introLabel}</p>
+                {lesson.introText ? <p className="lesson-concept-text" lang="en">{lesson.introText}</p> : null}
+                {lesson.introList ? (
+                  <ul className="lesson-concept-list" lang="en">
+                    {lesson.introList.map((item) => <li key={item}>{item}</li>)}
+                  </ul>
+                ) : null}
+              </div>
+            ) : null}
 
             {lesson.examples ? <Examples items={lesson.examples} label={T.examples} /> : null}
 
