@@ -38,3 +38,21 @@ export function register(params: {
 export function me() {
   return apiRequest<SessionUser>("/auth/me");
 }
+
+/** Ask for a reset link by email. The API answers the same way whether or not the account exists. */
+export function forgotPassword(email: string, language: string) {
+  return apiRequest<void>("/auth/forgot-password", {
+    method: "POST",
+    body: { email, language },
+    authenticated: false,
+  });
+}
+
+/** Set a new password with the code from the emailed link. */
+export function resetPassword(token: string, newPassword: string) {
+  return apiRequest<void>("/auth/reset-password", {
+    method: "POST",
+    body: { token, newPassword },
+    authenticated: false,
+  });
+}

@@ -161,3 +161,17 @@ public class Assignment
     public DateOnly? DueDate { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
+
+/// <summary>
+/// A one-time password reset link. Only a SHA-256 hash of the token is
+/// stored, so a leaked database can't be used to reset anyone's password.
+/// </summary>
+public class PasswordResetToken
+{
+    public int Id { get; set; }
+    public Guid UserId { get; set; }
+    public required string TokenHash { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime ExpiresAt { get; set; }
+    public DateTime? UsedAt { get; set; }
+}

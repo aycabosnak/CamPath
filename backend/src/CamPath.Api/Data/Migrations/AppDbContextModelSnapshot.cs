@@ -183,6 +183,39 @@ namespace CamPath.Api.Data.Migrations
                     b.ToTable("Milestones");
                 });
 
+            modelBuilder.Entity("CamPath.Api.Domain.PasswordResetToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetTokens");
+                });
+
             modelBuilder.Entity("CamPath.Api.Domain.PlacementResult", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -394,6 +427,15 @@ namespace CamPath.Api.Data.Migrations
                 });
 
             modelBuilder.Entity("CamPath.Api.Domain.Milestone", b =>
+                {
+                    b.HasOne("CamPath.Api.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("CamPath.Api.Domain.PasswordResetToken", b =>
                 {
                     b.HasOne("CamPath.Api.Domain.User", null)
                         .WithMany()
