@@ -1,5 +1,7 @@
 import "./globals.css";
 import { SyncAgent } from "@/components/auth/SyncAgent";
+import { I18nProvider } from "@/lib/i18n/client";
+import { getLang } from "@/lib/i18n/server";
 import { Figtree, IBM_Plex_Mono } from "next/font/google";
 
 // One geometric sans for headings and text: bold, rounded and friendly.
@@ -31,15 +33,18 @@ const dataFont = IBM_Plex_Mono({
  */
 export const metadata = {
   title: "CamPath",
-  description: "Your personalised path to Cambridge-style English fluency.",
+  description: "Learn English step by step, from A1 to C1. Free lessons, practice and tests.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = getLang();
   return (
-    <html lang="en">
+    <html lang={lang}>
       <body className={`${displayFont.variable} ${bodyFont.variable} ${dataFont.variable}`}>
-        <SyncAgent />
-        {children}
+        <I18nProvider initialLang={lang}>
+          <SyncAgent />
+          {children}
+        </I18nProvider>
       </body>
     </html>
   );

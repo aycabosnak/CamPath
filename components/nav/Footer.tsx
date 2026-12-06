@@ -1,86 +1,67 @@
 import Link from "next/link";
 import { TEST_LEVELS } from "@/constants/testLevels";
+import { getT } from "@/lib/i18n/server";
 
 const LEVELS = TEST_LEVELS.filter((level) => level.cefr !== null);
-const PLATFORM_LINKS = [
-  { label: "All levels", href: "/learn" },
-  { label: "Practise your weakest skill", href: "/practice" },
-  { label: "My Journey", href: "/my-journey" },
-  { label: "Placement Test", href: "/level-test" },
-  { label: "My Classes", href: "/my-classes" },
-  { label: "For teachers", href: "/teacher/classes" },
-  { label: "Sign in", href: "/login" },
-];
-const ABOUT_LINKS = [
-  { label: "About CamPath", href: "/about" },
-  { label: "Cambridge exams", href: "/exams" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Privacy", href: "/privacy" },
-  { label: "Terms of use", href: "/terms" },
-];
 
 export function Footer() {
+  const t = getT();
+  const f = t.footer;
+  const platform = [
+    { label: f.allLevels, href: "/learn" },
+    { label: f.weakest, href: "/practice" },
+    { label: f.journey, href: "/my-journey" },
+    { label: f.placement, href: "/level-test" },
+    { label: f.classes, href: "/my-classes" },
+    { label: f.teachers, href: "/teacher/classes" },
+    { label: f.signIn, href: "/login" },
+  ];
+  const about = [
+    { label: f.aboutUs, href: "/about" },
+    { label: f.exams, href: "/exams" },
+    { label: f.faq, href: "/faq" },
+    { label: f.privacy, href: "/privacy" },
+    { label: f.terms, href: "/terms" },
+  ];
+
   return (
     <footer className="site-footer">
       <div className="max-w-4xl mx-auto px-6 py-14">
         <div className="grid gap-10 footer-grid">
           <div>
             <Link href="/" className="site-brand">CamPath</Link>
-            <p className="text-small text-ink-soft mt-3 max-w-xs">
-              Clear, level-based English learning and Cambridge-style exam preparation.
-            </p>
+            <p className="text-small text-ink-soft mt-3 max-w-xs">{f.tagline}</p>
           </div>
 
-          <div>
-            <p className="card-eyebrow mb-3">Learn by level</p>
-            <ul className="footer-link-list">
-              {LEVELS.map((level) => (
-                <li key={level.slug}>
-                  <Link href={`/tests/${level.slug}`} className="text-small text-ink-soft">
-                    {level.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="card-eyebrow mb-3">Platform</p>
-            <ul className="footer-link-list">
-              {PLATFORM_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-small text-ink-soft">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="card-eyebrow mb-3">About</p>
-            <ul className="footer-link-list">
-              {ABOUT_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-small text-ink-soft">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FooterColumn title={f.levels} links={LEVELS.map((l) => ({ label: `${l.shortLabel} ${t.levelNames[l.slug] ?? l.title}`, href: `/tests/${l.slug}` }))} />
+          <FooterColumn title={f.platform} links={platform} />
+          <FooterColumn title={f.about} links={about} />
         </div>
 
         <div className="footer-legal">
           <p className="text-caption normal-case mb-2">
-            © {new Date().getFullYear()} CamPath. Progress is saved on this device — and in your account when you sign in.
+            © {new Date().getFullYear()} CamPath. {f.note}
           </p>
-          <p className="text-caption normal-case">
-            CamPath is an independent learning platform and is not affiliated with or
-            endorsed by Cambridge University Press &amp; Assessment.
-          </p>
+          <p className="text-caption normal-case">{f.disclaimer}</p>
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterColumn({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+  return (
+    <div>
+      <p className="card-eyebrow mb-3">{title}</p>
+      <ul className="footer-link-list">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="text-small text-ink-soft">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

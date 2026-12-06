@@ -16,6 +16,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TEST_LEVELS } from "@/constants/testLevels";
+import { useI18n } from "@/lib/i18n/client";
 import { getRecommendedLevelSlug } from "@/services/testsService";
 
 const LEVELS = TEST_LEVELS.filter((l) => l.cefr !== null);
@@ -46,6 +47,7 @@ function pathThrough(points: Array<[number, number]>): string {
 
 export function RouteMap({ animate = true }: { animate?: boolean }) {
   const [recommended, setRecommended] = useState<string | null>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     setRecommended(getRecommendedLevelSlug());
@@ -55,7 +57,7 @@ export function RouteMap({ animate = true }: { animate?: boolean }) {
   const extension = pathThrough([POINTS[POINTS.length - 1], C2]);
 
   return (
-    <nav aria-label="CEFR levels from A1 to C1" className={animate ? "route-map route-map-animate" : "route-map"}>
+    <nav aria-label={t.route.aria} className={animate ? "route-map route-map-animate" : "route-map"}>
       {/* ---------------- wide: drawn route ---------------- */}
       <svg className="route-map-svg" viewBox="0 0 1000 230" role="presentation">
         <path d={extension} className="route-line-future" />
@@ -63,21 +65,21 @@ export function RouteMap({ animate = true }: { animate?: boolean }) {
         <g className="route-c2" transform={`translate(${C2[0]} ${C2[1]})`}>
           <circle r="9" className="route-station-future" />
           <text y="-20" textAnchor="middle" className="route-label-future">C2</text>
-          <text y="34" textAnchor="middle" className="route-name">Not built yet</text>
+          <text y="34" textAnchor="middle" className="route-name">{t.route.notYet}</text>
         </g>
         {LEVELS.map((level, i) => {
           const [x, y] = POINTS[i];
           const isRec = level.slug === recommended;
           return (
             <a key={level.slug} href={`/tests/${level.slug}`} className="route-stop" style={{ ["--i" as string]: i }}>
-              <title>{`${level.title} — open level`}</title>
+              <title>{`${level.shortLabel} ${t.levelNames[level.slug] ?? level.title}`}</title>
               <circle cx={x} cy={y} r={isRec ? 15 : 12} className={isRec ? "route-station route-station-you" : "route-station"} />
               <text x={x} y={y - 26} textAnchor="middle" className="route-label">{level.shortLabel}</text>
               <text x={x} y={y + 36} textAnchor="middle" className="route-name">
-                {level.title.replace(`${level.shortLabel} `, "")}
+                {(t.levelNames[level.slug] ?? level.title.replace(`${level.shortLabel} `, ""))}
               </text>
               {isRec && (
-                <text x={x} y={y + 54} textAnchor="middle" className="route-you">Your level</text>
+                <text x={x} y={y + 54} textAnchor="middle" className="route-you">{t.route.yourLevel}</text>
               )}
             </a>
           );
@@ -93,8 +95,8 @@ export function RouteMap({ animate = true }: { animate?: boolean }) {
               <Link href={`/tests/${level.slug}`} className="route-list-link">
                 <span className="route-list-label">{level.shortLabel}</span>
                 <span className="text-small">
-                  {level.title.replace(`${level.shortLabel} `, "")}
-                  {isRec && <strong className="route-list-badge">Your level</strong>}
+                  {(t.levelNames[level.slug] ?? level.title.replace(`${level.shortLabel} `, ""))}
+                  {isRec && <strong className="route-list-badge">{t.route.yourLevel}</strong>}
                 </span>
               </Link>
             </li>
@@ -102,7 +104,7 @@ export function RouteMap({ animate = true }: { animate?: boolean }) {
         })}
         <li className="route-list-item route-list-future">
           <span className="route-list-label">C2</span>
-          <span className="text-small text-ink-soft">Not built yet</span>
+          <span className="text-small text-ink-soft">{t.route.notYet}</span>
         </li>
       </ol>
     </nav>
