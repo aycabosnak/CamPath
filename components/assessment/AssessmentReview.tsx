@@ -1,6 +1,9 @@
+"use client";
+
 import type { QuestionReviewItem } from "@/services/placementTestService";
 import { Badge, SkillBadge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { useI18n } from "@/lib/i18n/client";
 
 function splitPrompt(prompt: string): {
   passage: string | null;
@@ -15,6 +18,8 @@ function splitPrompt(prompt: string): {
 }
 
 function ReviewItem({ item }: { item: QuestionReviewItem }) {
+  const { t } = useI18n();
+  const V = t.review;
   const { passage, questionText } = splitPrompt(item.questionText);
 
   return (
@@ -27,26 +32,26 @@ function ReviewItem({ item }: { item: QuestionReviewItem }) {
       }}
     >
       <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <span className="text-caption">Question {item.number}</span>
-        <SkillBadge skill={item.skill} />
+        <span className="text-caption">{V.questionN(item.number)}</span>
+        <SkillBadge skill={item.skill} label={t.skills[item.skill]} />
         <Badge tone={item.isCorrect ? "pine" : "sage"} className="ml-auto">
-          {item.isCorrect ? "Correct" : "Needs Review"}
+          {item.isCorrect ? V.right : V.wrong}
         </Badge>
       </div>
 
       {passage && (
-        <p className="text-small text-ink-soft mb-3">{passage}</p>
+        <p className="text-small text-ink-soft mb-3" lang="en">{passage}</p>
       )}
-      <p className="text-body mb-4 break-words min-w-0">{questionText}</p>
+      <p className="text-body mb-4 break-words min-w-0" lang="en">{questionText}</p>
 
       <div className="flex flex-col gap-1 mb-4">
         <p className="text-small">
-          <span className="text-ink-soft">Your answer: </span>
-          {item.userAnswerText}
+          <span className="text-ink-soft">{V.yourAnswer} </span>
+          <span lang="en">{item.userAnswerText}</span>
         </p>
         <p className="text-small">
-          <span className="text-ink-soft">Correct answer: </span>
-          {item.correctAnswerText}
+          <span className="text-ink-soft">{V.correctAnswer} </span>
+          <span lang="en">{item.correctAnswerText}</span>
         </p>
       </div>
 
@@ -56,8 +61,8 @@ function ReviewItem({ item }: { item: QuestionReviewItem }) {
           paddingTop: "12px",
         }}
       >
-        <p className="card-eyebrow mb-1">Why</p>
-        <p className="text-small text-ink-soft">{item.explanation}</p>
+        <p className="card-eyebrow mb-1">{V.why}</p>
+        <p className="text-small text-ink-soft" lang="en">{item.explanation}</p>
       </div>
 
       {item.transcript && (
@@ -68,8 +73,8 @@ function ReviewItem({ item }: { item: QuestionReviewItem }) {
             marginTop: "12px",
           }}
         >
-          <p className="card-eyebrow mb-1">Transcript</p>
-          <p className="text-small text-ink-soft">{item.transcript}</p>
+          <p className="card-eyebrow mb-1">{V.transcript}</p>
+          <p className="text-small text-ink-soft" lang="en">{item.transcript}</p>
         </div>
       )}
     </div>
@@ -78,11 +83,13 @@ function ReviewItem({ item }: { item: QuestionReviewItem }) {
 
 export function AssessmentReview({
   items,
-  title = "Question review",
+  title,
 }: {
   items: QuestionReviewItem[];
   title?: string;
 }) {
+  const { t } = useI18n();
+  const V = t.review;
   const correctCount = items.filter((item) => item.isCorrect).length;
   const needsReview = items.length - correctCount;
 
@@ -90,11 +97,11 @@ export function AssessmentReview({
     <Card className="mb-8">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
         <div>
-          <p className="card-eyebrow mb-1">Feedback</p>
-          <h2 className="text-h2">{title}</h2>
+          <p className="card-eyebrow mb-1">{V.label}</p>
+          <h2 className="text-h2">{title ?? V.title}</h2>
         </div>
         <p className="text-small text-ink-soft">
-          {correctCount} correct · {needsReview} to review
+          {V.summary(correctCount, needsReview)}
         </p>
       </div>
 

@@ -40,11 +40,11 @@ export function StageBadge({ stage }: { stage: StageName }) {
  * dot plus its name. Identity, not status: the name always carries the
  * meaning, the colour only helps scanning.
  */
-export function SkillBadge({ skill }: { skill: Skill }) {
+export function SkillBadge({ skill, label }: { skill: Skill; label?: string }) {
   return (
     <span className="badge badge-skill" style={{ ["--skill" as string]: SKILL_COLOR[skill] }}>
       <span className="badge-skill-dot" aria-hidden="true" />
-      {SKILL_LABEL[skill]}
+      {label ?? SKILL_LABEL[skill]}
     </span>
   );
 }

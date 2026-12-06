@@ -26,6 +26,9 @@ import { TextField } from "@/components/ui/Form";
 import { AudioPlayer } from "@/components/audio/AudioPlayer";
 import { ListenPlayer } from "@/components/audio/ListenPlayer";
 import { cn } from "@/components/lib/cn";
+import { useI18n } from "@/lib/i18n/client";
+
+const KEYS = ["A", "B", "C", "D", "E", "F"];
 
 /**
  * Whether a question has enough of an answer to enable "Next"/"Check".
@@ -69,6 +72,8 @@ function SentenceOrderingInput({
   value: unknown;
   onChange: (value: unknown) => void;
 }) {
+  const { t } = useI18n();
+  const Q = t.question;
   const order = Array.isArray(value)
     ? (value as string[])
     : question.shuffled_items;
@@ -88,15 +93,15 @@ function SentenceOrderingInput({
   }
 
   return (
-    <ol className="flex flex-col gap-2" aria-label="Reorder these sentences">
+    <ol className="flex flex-col gap-2" aria-label={Q.reorder}>
       {order.map((item, i) => (
         <li key={item} className="card flex items-center justify-between gap-3 min-w-0">
-          <span className="text-small min-w-0">{item}</span>
+          <span className="text-small min-w-0" lang="en">{item}</span>
           <div className="flex gap-1 flex-shrink-0">
             <Button
               variant="secondary"
               size="sm"
-              aria-label="Move up"
+              aria-label={Q.moveUp}
               disabled={i === 0}
               onClick={() => move(i, -1)}
             >
@@ -105,7 +110,7 @@ function SentenceOrderingInput({
             <Button
               variant="secondary"
               size="sm"
-              aria-label="Move down"
+              aria-label={Q.moveDown}
               disabled={i === order.length - 1}
               onClick={() => move(i, 1)}
             >
@@ -136,6 +141,8 @@ export function QuestionInput({
   /** Optional playback cap. Placement Listening sets this; Practice does not. */
   audioPlayLimit?: AudioPlayLimit;
 }) {
+  const { t } = useI18n();
+  const Q = t.question;
   switch (question.task_type) {
     case "multiple_choice":
     case "audio_multiple_choice":
@@ -146,7 +153,7 @@ export function QuestionInput({
               <AudioPlayer
                 key={question.id}
                 src={question.audio_src}
-                label="Listening clip"
+                label={t.lesson.listeningClip}
                 maxPlays={audioPlayLimit?.maxPlays}
                 playsUsed={audioPlayLimit?.playsUsed}
                 onPlayAttempt={audioPlayLimit?.onPlayAttempt}
@@ -154,17 +161,16 @@ export function QuestionInput({
             </div>
           ) : question.task_type === "audio_multiple_choice" && question.audio_script ? (
             // No recorded clip: the browser reads the script aloud.
-            <ListenPlayer key={question.id} lines={question.audio_script} label="Listening clip" />
+            <ListenPlayer key={question.id} lines={question.audio_script} label={t.lesson.listeningClip} />
           ) : question.task_type === "audio_multiple_choice" ? (
             <div className="card mb-4">
               <p className="text-small text-ink-soft">
-                Listening question — audio playback isn&apos;t available for this item yet.
-                Read the question and choose the most likely answer.
+                {Q.noAudioItem}
               </p>
             </div>
           ) : null}
-          <div className="flex flex-col gap-2" role="radiogroup" aria-label={question.prompt}>
-            {question.options.map((option) => {
+          <div className="lesson-options" role="radiogroup" aria-label={question.prompt}>
+            {question.options.map((option, i) => {
               const selected = value === option;
               return (
                 <button
@@ -173,12 +179,10 @@ export function QuestionInput({
                   role="radio"
                   aria-checked={selected}
                   onClick={() => onChange(option)}
-                  className={cn(
-                    "card text-left w-full min-w-0 cursor-pointer break-words",
-                    selected && "border-pine bg-pine-soft"
-                  )}
+                  className={cn("lesson-option", selected && "lesson-option-selected")}
                 >
-                  {option}
+                  <span className="lesson-option-key" aria-hidden="true">{KEYS[i] ?? i + 1}</span>
+                  <span className="lesson-option-text" lang="en">{option}</span>
                 </button>
               );
             })}
@@ -189,10 +193,10 @@ export function QuestionInput({
     case "gap_fill":
       return (
         <TextField
-          label="Your answer"
+          label={Q.yourAnswer}
           value={(value as string) ?? ""}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Type the missing word(s)…"
+          placeholder={Q.typeHere}
         />
       );
 
@@ -202,15 +206,15 @@ export function QuestionInput({
         <div className="flex flex-col gap-4">
           {question.left_items.map((left) => (
             <div key={left} className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 min-w-0">
-              <span className="text-small font-semibold min-w-0 sm:w-32 sm:shrink-0">{left}</span>
+              <span className="text-small font-semibold min-w-0 sm:w-32 sm:shrink-0" lang="en">{left}</span>
               <select
                 className="field w-full min-w-0"
                 value={current[left] ?? ""}
                 onChange={(e) => onChange({ ...current, [left]: e.target.value })}
-                aria-label={`Match for ${left}`}
+                aria-label={Q.matchFor(left)}
               >
                 <option value="" disabled>
-                  Choose a match…
+                  {Q.chooseMatch}
                 </option>
                 {question.right_options.map((opt) => (
                   <option key={opt} value={opt}>

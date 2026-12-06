@@ -194,8 +194,11 @@ export async function getLevelProgress(levelSlug: string): Promise<LevelProgress
 }
 
 export interface NextStep {
+  /** English fallback label; the UI builds its own text from kind/title. */
   label: string;
   href: string;
+  kind: "lesson" | "test" | "level";
+  title?: string;
 }
 
 /**
@@ -213,14 +216,14 @@ export async function getNextStepAfterLesson(levelSlug: string, lessonId: string
   const next = currentIndex >= 0 ? orderedBySkill[currentIndex + 1] : undefined;
 
   if (next) {
-    return { label: `Continue to ${next.title}`, href: `/tests/${levelSlug}/lessons/${next.id}` };
+    return { label: `Continue to ${next.title}`, href: `/tests/${levelSlug}/lessons/${next.id}`, kind: "lesson", title: next.title };
   }
 
   const { getTestsForLevel } = await import("@/lib/mock-data/tests");
   const firstAvailableTest = getTestsForLevel(levelSlug).find((t) => t.status === "available");
   if (firstAvailableTest) {
-    return { label: "Continue to Mixed Test", href: `/tests/${levelSlug}/${firstAvailableTest.id}` };
+    return { label: "Continue to Mixed Test", href: `/tests/${levelSlug}/${firstAvailableTest.id}`, kind: "test" };
   }
 
-  return { label: "Back to Level", href: `/tests/${levelSlug}` };
+  return { label: "Back to Level", href: `/tests/${levelSlug}`, kind: "level" };
 }

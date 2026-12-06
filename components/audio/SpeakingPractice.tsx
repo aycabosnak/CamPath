@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ListenPlayer } from "@/components/audio/ListenPlayer";
+import { useI18n } from "@/lib/i18n/client";
 import {
   isRecognitionSupported,
   recognizeOnce,
@@ -46,12 +47,6 @@ type Attempt =
   | { kind: "error"; message: string }
   | { kind: "selfCheck" };
 
-const ERROR_MESSAGES: Record<string, string> = {
-  "no-speech": "We didn't hear anything. Check your microphone and try again.",
-  "not-allowed": "Microphone access is blocked. Allow it in your browser, or say the sentence aloud and mark it yourself.",
-  network: "Speech recognition needs an internet connection. Try again, or mark it yourself.",
-  other: "Something went wrong with speech recognition. Try again, or mark it yourself.",
-};
 
 export function SpeakingPractice({
   prompts,
@@ -62,6 +57,8 @@ export function SpeakingPractice({
    *  recognised attempt (self-checked prompts don't count as "good"). */
   onComplete: (allGood: boolean) => void;
 }) {
+  const { t } = useI18n();
+  const S = t.speaking;
   const [index, setIndex] = useState(0);
   const [recognitionSupported, setRecognitionSupported] = useState<boolean | null>(null);
   const [listening, setListening] = useState(false);
@@ -85,7 +82,7 @@ export function SpeakingPractice({
     setListening(false);
     if (!outcome.ok) {
       if (outcome.reason === "unsupported") setRecognitionSupported(false);
-      setAttempt({ kind: "error", message: ERROR_MESSAGES[outcome.reason] ?? ERROR_MESSAGES.other });
+      setAttempt({ kind: "error", message: S.errors[outcome.reason] ?? S.errors.other });
       return;
     }
     const match = matchSpeech(prompt.text, outcome.transcript);
@@ -121,42 +118,41 @@ export function SpeakingPractice({
     <div>
       <ProgressBar
         value={Math.round((index / total) * 100)}
-        label={`Speaking Practice — Sentence ${index + 1} of ${total}`}
+        label={S.progress(index + 1, total)}
       />
 
       <div className="mt-6 mb-6">
-        <p className="card-eyebrow mb-2">Say this sentence</p>
-        <p className="text-h3 mb-2">{prompt.text}</p>
-        {prompt.tip && <p className="text-small text-ink-soft mb-4">Tip: {prompt.tip}</p>}
+        <p className="card-eyebrow mb-2">{S.sayThis}</p>
+        <p className="text-h3 mb-2" lang="en">{prompt.text}</p>
+        {prompt.tip && <p className="text-small text-ink-soft mb-4">{S.tip} <span lang="en">{prompt.tip}</span></p>}
 
-        <ListenPlayer lines={[{ text: prompt.text }]} label="1 · Listen to the model" allowTranscript={false} />
+        <ListenPlayer lines={[{ text: prompt.text }]} label={S.listenModel} allowTranscript={false} />
 
         <div className="card mb-6">
-          <p className="card-eyebrow mb-3">🎙️ 2 · Your turn</p>
+          <p className="card-eyebrow mb-3">🎙️ {S.yourTurn}</p>
           {recognitionSupported === false ? (
             <>
               <p className="text-small text-ink-soft mb-3">
-                Your browser can&apos;t check speech automatically. Say the sentence aloud — ideally twice —
-                then mark it as done.
+                {S.noRecognition}
               </p>
               <Button variant="secondary" onClick={selfCheck} disabled={attempt?.kind === "selfCheck"}>
-                ✓ I said it aloud
+                ✓ {S.saidIt}
               </Button>
             </>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
               {!listening ? (
                 <Button variant="primary" onClick={record} disabled={done}>
-                  {attempt ? "🎙️ Try again" : "🎙️ Start speaking"}
+                  {attempt ? `🎙️ ${S.tryAgain}` : `🎙️ ${S.start}`}
                 </Button>
               ) : (
                 <Button variant="secondary" onClick={() => stopRecognition()}>
-                  ■ Listening… tap to stop
+                  ■ {S.listening}
                 </Button>
               )}
               {attempt?.kind === "error" && (
                 <Button variant="tertiary" onClick={selfCheck}>
-                  Mark it myself
+                  {S.markMyself}
                 </Button>
               )}
             </div>
@@ -171,11 +167,11 @@ export function SpeakingPractice({
 
         {attempt?.kind === "result" && (
           <Card className="mb-6">
-            <p className="card-eyebrow mb-2">We heard</p>
-            <p className="text-body mb-3" style={{ fontStyle: "italic" }}>
+            <p className="card-eyebrow mb-2">{S.weHeard}</p>
+            <p className="text-body mb-3" lang="en" style={{ fontStyle: "italic" }}>
               &ldquo;{attempt.transcript || "…"}&rdquo;
             </p>
-            <p className="text-body mb-3" aria-label="Word-by-word match">
+            <p className="text-body mb-3" aria-label={S.wordMatch} lang="en">
               {attempt.match.words.map((w, i) => (
                 <span
                   key={i}
@@ -191,24 +187,24 @@ export function SpeakingPractice({
             </p>
             <p className="text-body">
               {attempt.match.score >= SPEECH_MATCH_THRESHOLD
-                ? `✓ Clear match (${attempt.match.score}%). Well done.`
-                : `${attempt.match.score}% match — the underlined words weren't recognised. Listen again and have another go.`}
+                ? `✓ ${S.clear(attempt.match.score)}`
+                : S.partial(attempt.match.score)}
             </p>
           </Card>
         )}
 
         {attempt?.kind === "selfCheck" && (
           <Card className="mb-6">
-            <p className="text-body">Marked as practised. Saying it aloud is what counts.</p>
+            <p className="text-body">{S.marked}</p>
           </Card>
         )}
       </div>
 
       <Button variant="primary" size="lg" disabled={!done && attempt?.kind !== "result"} onClick={next}>
-        {index < total - 1 ? "Next Sentence" : "Complete Lesson"}
+        {index < total - 1 ? S.nextSentence : S.finish}
       </Button>
       {attempt?.kind === "result" && !done && (
-        <p className="text-caption mt-2">You can move on anyway — nothing is locked.</p>
+        <p className="text-caption mt-2">{S.moveOn}</p>
       )}
     </div>
   );
