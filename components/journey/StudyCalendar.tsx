@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * components/journey/StudyCalendar.tsx
  *
@@ -5,7 +7,7 @@
  * studied. Shows rhythm without turning it into a streak to protect.
  */
 const WEEKS = 12;
-const DAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", ""];
+import { useI18n } from "@/lib/i18n/client";
 
 /** Study dates are stored as UTC calendar days; cells sit at local noon
  *  so the conversion lands on the same day in every common time zone. */
@@ -14,6 +16,8 @@ function iso(d: Date) {
 }
 
 export function StudyCalendar({ dates }: { dates: string[] }) {
+  const { t } = useI18n();
+  const J = t.journey;
   const studied = new Set(dates);
   const today = new Date();
   today.setHours(12, 0, 0, 0);
@@ -36,16 +40,16 @@ export function StudyCalendar({ dates }: { dates: string[] }) {
 
   return (
     <figure className="cal">
-      <div className="cal-grid" role="img" aria-label={`Studied on ${inRange} days in the last ${WEEKS} weeks`}>
+      <div className="cal-grid" role="img" aria-label={J.calendarAria(inRange, WEEKS)}>
         <div className="cal-days" aria-hidden="true">
-          {DAY_LABELS.map((label, i) => <span key={i}>{label}</span>)}
+          {J.calDays.map((label, i) => <span key={i}>{label}</span>)}
         </div>
         {weeks.map((week, w) => (
           <div key={w} className="cal-week" aria-hidden="true">
             {week.map((cell) => (
               <span
                 key={cell.key}
-                title={cell.future ? undefined : `${cell.key}${studied.has(cell.key) ? ": studied" : ""}`}
+                title={cell.future ? undefined : `${cell.key}${studied.has(cell.key) ? `: ${J.studied}` : ""}`}
                 className={cell.future ? "cal-cell cal-future" : studied.has(cell.key) ? "cal-cell cal-on" : "cal-cell"}
               />
             ))}
@@ -53,7 +57,7 @@ export function StudyCalendar({ dates }: { dates: string[] }) {
         ))}
       </div>
       <figcaption className="text-small text-ink-soft mt-3">
-        {inRange} {inRange === 1 ? "day" : "days"} of study in the last {WEEKS} weeks
+        {J.calendarCaption(inRange, WEEKS)}
       </figcaption>
     </figure>
   );

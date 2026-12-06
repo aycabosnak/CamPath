@@ -47,7 +47,7 @@ function ReviewItem({ item }: { item: QuestionReviewItem }) {
       <div className="flex flex-col gap-1 mb-4">
         <p className="text-small">
           <span className="text-ink-soft">{V.yourAnswer} </span>
-          <span lang="en">{item.userAnswerText}</span>
+          {item.userAnswerText === "No answer given" ? V.noAnswer : <span lang="en">{item.userAnswerText}</span>}
         </p>
         <p className="text-small">
           <span className="text-ink-soft">{V.correctAnswer} </span>

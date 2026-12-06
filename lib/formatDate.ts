@@ -8,8 +8,8 @@
  * duplication worth collapsing since all three need to stay in sync
  * if the display format ever changes.
  */
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+export function formatDate(iso: string, lang?: string): string {
+  return new Date(iso).toLocaleDateString(lang === "tr" ? "tr-TR" : lang === "en" ? "en-GB" : undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
 /**

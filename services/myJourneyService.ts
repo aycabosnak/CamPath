@@ -42,7 +42,15 @@ export interface MyJourneySummary {
    *  unification note above for why these are kept separate. */
   completedUnits: { completed: number; total: number };
   masteryBySkill: Array<{ skill: Skill; percentage: number }>;
-  recommendedNextStep: { label: string; description: string; href: string | null };
+  recommendedNextStep: {
+    label: string;
+    description: string;
+    href: string | null;
+    /** What the step is, so the UI can word it in the interface language. */
+    kind: "lesson" | "test" | "progressCheck" | "nextLevel" | "allDone" | "comingSoon";
+    /** Lesson title (lesson) or level slug (nextLevel / comingSoon). */
+    ref?: string;
+  };
   weakestSkill: Skill;
   /** Tests-level slug My Journey currently treats as "in progress"
    *  — used by Weakest Skill Practice to prefer that level's questions. */
@@ -69,9 +77,13 @@ export interface JourneyActivity {
   kind: "lesson" | "test" | "progressCheck";
   title: string;
   levelLabel: string;
+  levelSlug: string;
   at: string;
   detail: string;
   href: string;
+  correctFirstTry?: boolean;
+  correct?: number;
+  total?: number;
 }
 
 const SKILL_ORDER: Skill[] = ["grammar", "vocabulary", "listening", "reading", "useOfEnglish", "writing"];
@@ -130,8 +142,10 @@ async function buildRecentActivity(progress: ReturnType<typeof getProgressState>
         kind: "lesson",
         title: lesson.title,
         levelLabel: level.shortLabel,
+        levelSlug: level.slug,
         at: record.completedAt,
         detail: record.correctFirstTry ? "All correct first time" : "Completed",
+        correctFirstTry: Boolean(record.correctFirstTry),
         href: `/tests/${level.slug}/lessons/${lesson.id}`,
       });
     }
@@ -141,8 +155,11 @@ async function buildRecentActivity(progress: ReturnType<typeof getProgressState>
         kind: "progressCheck",
         title: "Progress Check",
         levelLabel: level.shortLabel,
+        levelSlug: level.slug,
         at: check.completedAt,
         detail: `${check.correctCount} of ${check.totalCount} correct`,
+        correct: check.correctCount,
+        total: check.totalCount,
         href: `/tests/${level.slug}/progress-check`,
       });
     }
@@ -155,8 +172,11 @@ async function buildRecentActivity(progress: ReturnType<typeof getProgressState>
       kind: "test",
       title: "Mixed Test",
       levelLabel: level.shortLabel,
+      levelSlug: level.slug,
       at: attempt.completedAt,
       detail: `${attempt.correctCount} of ${attempt.totalCount} correct`,
+      correct: attempt.correctCount,
+      total: attempt.totalCount,
       href: `/tests/${levelSlug}/${testId}`,
     });
   }
@@ -214,6 +234,8 @@ export async function getMyJourneySummary(): Promise<MyJourneySummary | null> {
       label: levelProgress.nextItem.title,
       description: describeNextItem(levelProgress.nextItem.type),
       href: levelProgress.nextItem.href,
+      kind: levelProgress.nextItem.type,
+      ref: levelProgress.nextItem.title,
     };
   } else if (levelProgress.totalCount > 0) {
     // This level is fully done — recommend advancing to the next one.
@@ -224,17 +246,22 @@ export async function getMyJourneySummary(): Promise<MyJourneySummary | null> {
           label: `Start ${next.title}`,
           description: `You've completed ${currentLevelLabel}. Ready for the next level whenever you are.`,
           href: `/tests/${next.slug}`,
+          kind: "nextLevel" as const,
+          ref: next.slug,
         }
       : {
           label: "All available levels completed",
           description: "You've worked through every level currently available.",
           href: null,
+          kind: "allDone" as const,
         };
   } else {
     recommendedNextStep = {
       label: `${currentLevelLabel} is coming soon`,
       description: "This level's lessons haven't been published yet — check back soon.",
       href: `/tests/${currentLevelSlug}`,
+      kind: "comingSoon",
+      ref: currentLevelSlug,
     };
   }
 

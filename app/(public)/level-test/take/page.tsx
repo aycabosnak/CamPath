@@ -27,8 +27,12 @@ import {
   formatMmSs,
   type TimedTestSession,
 } from "@/services/testTimerService";
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { Button } from "@/components/ui/Button";
+import type { CSSProperties } from "react";
+import { ArrowRight, CheckCircle2, Hourglass, Timer } from "lucide-react";
+import { SKILL_COLOR } from "@/constants/skillTheme";
+import { SkillIcon } from "@/components/brand/SkillIcon";
+import { useI18n } from "@/lib/i18n/client";
+import { cn } from "@/components/lib/cn";
 import { QuestionInput, isQuestionAnswered } from "@/components/practice/QuestionInput";
 import { PLACEMENT_RESULT_STORAGE_KEY } from "@/constants/storageKeys";
 import { PROGRESS_CHANGED_EVENT } from "@/services/progressService";
@@ -40,6 +44,8 @@ const PLACEMENT_LISTENING_MAX_PLAYS = 2;
 
 export default function LevelTestTakePage() {
   const router = useRouter();
+  const { t } = useI18n();
+  const P = t.placement;
   const [questions, setQuestions] = useState<PlacementQuestion[] | null>(null);
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<PlacementAnswerMap>({});
@@ -87,20 +93,21 @@ export default function LevelTestTakePage() {
 
       if (remaining <= FIVE_MIN_MS && !announcedRef.current.has("five")) {
         announcedRef.current.add("five");
-        setAnnouncement("5 minutes remaining.");
+        setAnnouncement(P.say5);
       }
       if (remaining <= ONE_MIN_MS && !announcedRef.current.has("one")) {
         announcedRef.current.add("one");
-        setAnnouncement("1 minute remaining.");
+        setAnnouncement(P.say1);
       }
 
       if (remaining <= 0) {
         clearInterval(interval);
-        setAnnouncement("Time is up. Your test has been submitted.");
+        setAnnouncement(P.sayUp);
         setTimeExpired(true);
       }
     }, 1000);
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeExpired]);
 
   function persist(
@@ -119,10 +126,12 @@ export default function LevelTestTakePage() {
     writeSession(updated);
   }
 
+  const style = { "--lv": "var(--tone-1)" } as CSSProperties;
+
   if (!questions) {
     return (
       <main className="max-w-2xl mx-auto px-6 py-16">
-        <p className="text-small text-ink-soft">Loading your placement test…</p>
+        <p className="text-small text-ink-soft">{P.loading}</p>
       </main>
     );
   }
@@ -138,24 +147,27 @@ export default function LevelTestTakePage() {
 
   if (timeExpired) {
     return (
-      <main className="max-w-md mx-auto px-6 py-24 text-center">
-        <p className="text-caption mb-3">Time Expired</p>
-        <h1 className="text-h1 mb-4">Your time is up.</h1>
-        <p className="text-body text-ink-soft mb-10">
-          Your answered questions have been saved. Unanswered questions
-          are left blank.
-        </p>
-        <Button variant="primary" size="lg" onClick={() => finishTest(false)}>
-          View Results
-        </Button>
+      <main className="kid-page tq" style={style}>
+        <div className="max-w-md mx-auto px-6 tq-end">
+          <span className="tq-intro-icon" aria-hidden="true">
+            <Hourglass size={34} />
+          </span>
+          <h1 className="tq-title">{P.upTitle}</h1>
+          <p className="tq-lead">{P.upText}</p>
+          <button type="button" className="btn btn-primary btn-lg" onClick={() => finishTest(false)}>
+            {P.upCta} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+          </button>
+        </div>
       </main>
     );
   }
 
   const question = questions[index];
   const total = questions.length;
-  const progressPercent = Math.round((index / total) * 100);
   const hasAnswer = isQuestionAnswered(question, answers[question.id]);
+  const at = question.prompt.indexOf("\n\n");
+  const passage = at === -1 ? null : question.prompt.slice(0, at);
+  const prompt = at === -1 ? question.prompt : question.prompt.slice(at + 2);
 
   function setAnswer(value: unknown) {
     const nextAnswers = { ...answers, [question.id]: value };
@@ -168,6 +180,7 @@ export default function LevelTestTakePage() {
       const nextIndex = index + 1;
       setIndex(nextIndex);
       persist(nextIndex, answers, listeningPlays);
+      window.scrollTo({ top: 0 });
     } else {
       finishTest(true);
     }
@@ -187,59 +200,82 @@ export default function LevelTestTakePage() {
       : remainingMs !== null && remainingMs <= FIVE_MIN_MS
       ? "warning"
       : "normal";
-
-  const timerColor =
-    warningLevel === "critical" ? "var(--color-brick)" : warningLevel === "warning" ? "var(--color-sage)" : "var(--color-ink)";
+  const last = index === total - 1;
 
   return (
-    <main className="max-w-2xl mx-auto px-6 py-16" style={{ position: "relative" }}>
+    <main className="kid-page tq" style={style}>
       <div aria-live="assertive" className="sr-only">{announcement}</div>
-
-      {remainingMs !== null && (
-        <div
-          role="timer"
-          className="placement-timer"
-          aria-label={`${formatMmSs(remainingMs)} remaining`}
-        >
-          <p className="text-data" aria-hidden="true" style={{ fontSize: "20px", color: timerColor }}>
-            {formatMmSs(remainingMs)}
+      <div className="max-w-2xl mx-auto px-6 pt-10">
+        <div className="tq-qhead">
+          <p className="tq-en">
+            {P.title} · <span lang="en">{P.en}</span>
           </p>
-          {warningLevel === "warning" && (
-            <p className="text-caption normal-case" style={{ color: "var(--color-sage)" }}>
-              Less than 5 minutes remaining
-            </p>
-          )}
-          {warningLevel === "critical" && (
-            <p className="text-caption normal-case" style={{ color: "var(--color-brick)" }}>
-              Less than 1 minute remaining
-            </p>
+          {remainingMs !== null && (
+            <div
+              role="timer"
+              className={cn("tq-timer", warningLevel === "warning" && "is-warning", warningLevel === "critical" && "is-critical")}
+              aria-label={P.timeLeft(formatMmSs(remainingMs))}
+            >
+              <Timer size={16} aria-hidden="true" />
+              <span aria-hidden="true">{formatMmSs(remainingMs)}</span>
+            </div>
           )}
         </div>
-      )}
+        {warningLevel !== "normal" ? (
+          <p className="tq-timer-note mb-2" style={{ color: warningLevel === "critical" ? "#B3264F" : "#8A5A00" }}>
+            {warningLevel === "critical" ? P.lessThan1 : P.lessThan5}
+          </p>
+        ) : null}
+        <p className="tq-count mb-2">{P.questionOf(index + 1, total)}</p>
+        <div
+          className="lv-bar tq-bar"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={total}
+          aria-valuenow={index}
+          aria-label={P.questionOf(index + 1, total)}
+        >
+          <span style={{ width: `${Math.round((index / total) * 100)}%` }} />
+        </div>
 
-      <ProgressBar value={progressPercent} label={`Question ${index + 1} of ${total}`} />
+        <div className="tq-card">
+          <span className="tq-skill-chip" style={{ "--skill": SKILL_COLOR[question.skill] } as CSSProperties}>
+            <SkillIcon skill={question.skill} size={16} /> {t.skills[question.skill]}
+            <span className="tq-skill-chip-en" lang="en">{t.skillsEn[question.skill]}</span>
+          </span>
+          {passage ? <div className="tq-passage" lang="en">{passage}</div> : null}
+          <h2 className="lesson-prompt tq-prompt" lang="en">{prompt}</h2>
+          <QuestionInput
+            key={question.id}
+            question={question}
+            value={answers[question.id]}
+            onChange={setAnswer}
+            audioPlayLimit={
+              question.task_type === "audio_multiple_choice"
+                ? {
+                    maxPlays: PLACEMENT_LISTENING_MAX_PLAYS,
+                    playsUsed: listeningPlays[question.id] ?? 0,
+                    onPlayAttempt: handleListeningPlayAttempt,
+                  }
+                : undefined
+            }
+          />
+        </div>
 
-      <div className="mt-10 mb-8">
-        <p className="text-h3 mb-6">{question.prompt}</p>
-        <QuestionInput
-          question={question}
-          value={answers[question.id]}
-          onChange={setAnswer}
-          audioPlayLimit={
-            question.task_type === "audio_multiple_choice"
-              ? {
-                  maxPlays: PLACEMENT_LISTENING_MAX_PLAYS,
-                  playsUsed: listeningPlays[question.id] ?? 0,
-                  onPlayAttempt: handleListeningPlayAttempt,
-                }
-              : undefined
-          }
-        />
+        <div className="tq-nav tq-nav-end">
+          <button type="button" className="btn btn-primary btn-lg" disabled={!hasAnswer} onClick={goNext}>
+            {last ? (
+              <>
+                <CheckCircle2 size={18} className="mr-2" aria-hidden="true" /> {P.finish}
+              </>
+            ) : (
+              <>
+                {P.next} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+              </>
+            )}
+          </button>
+        </div>
       </div>
-
-      <Button variant="primary" size="lg" className="test-taking-action" disabled={!hasAnswer} onClick={goNext}>
-        {index < total - 1 ? "Next" : "Finish"}
-      </Button>
     </main>
   );
 }
