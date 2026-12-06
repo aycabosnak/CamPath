@@ -145,3 +145,26 @@ public record StudentClassDto(Guid Id, string Name, string TeacherName, DateTime
 public record StudentAssignmentDto(
     Guid Id, string TargetType, string TargetKey, string LevelSlug, string Title,
     DateOnly? DueDate, bool Completed);
+
+// ------------------------------------------------------------- Account
+
+public record UpdateProfileRequest(
+    [Required(ErrorMessage = "Name is required."),
+     MaxLength(60, ErrorMessage = "Name must be at most 60 characters.")] string DisplayName);
+
+public record ChangePasswordRequest(
+    [Required(ErrorMessage = "Enter your current password.")] string CurrentPassword,
+    [Required(ErrorMessage = "Enter a new password."),
+     MinLength(8, ErrorMessage = "Password must be at least 8 characters."),
+     MaxLength(128, ErrorMessage = "Password must be at most 128 characters.")] string NewPassword);
+
+public record DeleteAccountRequest(
+    [Required(ErrorMessage = "Enter your password to confirm.")] string Password);
+
+/// <summary>Everything CamPath stores about one account, as one document.</summary>
+public record AccountExport(
+    DateTime ExportedAt,
+    UserDto Account,
+    SyncResponse Progress,
+    List<ClassSummaryDto> ClassesYouTeach,
+    List<StudentClassDto> ClassesYouJoined);

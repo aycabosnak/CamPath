@@ -23,7 +23,7 @@ export default function PrivacyPage() {
     <InfoPage
       title="Privacy notice"
       intro="CamPath collects only what it needs to save your progress. This page lists all of it."
-      updated="5 December 2026"
+      updated="6 December 2026"
       sections={SECTIONS}
     >
       <InfoSection id="summary" title="In short">
@@ -130,10 +130,20 @@ export default function PrivacyPage() {
 
       <InfoSection id="retention" title="Keeping and deleting data">
         <p>
-          Account data is kept while your account exists. To have your account and all of its
-          progress deleted, or to get a copy of your data, contact us using the link below. Progress
-          in your browser can be removed at any time by clearing this site&rsquo;s data in your
-          browser settings.
+          Account data is kept while your account exists. On your{" "}
+          <Link href="/account">Account page</Link> you can:
+        </p>
+        <ul>
+          <li>change your name or password;</li>
+          <li>download a copy of everything stored in your account, as a JSON file;</li>
+          <li>
+            delete your account. This permanently removes your progress and class memberships,
+            and any classes you teach with their assignments.
+          </li>
+        </ul>
+        <p>
+          Progress saved in your browser can be downloaded or cleared from the same page, or by
+          clearing this site&rsquo;s data in your browser settings.
         </p>
       </InfoSection>
 

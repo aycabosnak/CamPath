@@ -138,6 +138,9 @@ export default function LoginPage() {
           <Button variant="secondary" size="lg" onClick={handleSyncNow} disabled={busy}>
             {busy ? "Syncing…" : "Sync now"}
           </Button>
+          <Link href="/account">
+            <Button variant="tertiary" size="lg">Account settings</Button>
+          </Link>
           <Button variant="tertiary" size="lg" onClick={() => signOut()}>
             Sign out
           </Button>

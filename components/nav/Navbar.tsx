@@ -99,9 +99,9 @@ export function Navbar() {
           Placement Test
         </Link>
         <Link
-          href="/login"
+          href={session ? "/account" : "/login"}
           className="btn btn-sm btn-secondary"
-          aria-current={pathname.startsWith("/login") ? "page" : undefined}
+          aria-current={pathname.startsWith(session ? "/account" : "/login") ? "page" : undefined}
           aria-label={session ? `Account: ${session.user.displayName}` : undefined}
         >
           {session ? session.user.displayName : "Sign in"}

@@ -108,6 +108,15 @@ const GROUPS: { title: string; items: Faq[] }[] = [
         a: <p>No. The first time you sign in, progress already in this browser is added to your account.</p>,
       },
       {
+        q: "How do I delete my account or download my data?",
+        a: (
+          <p>
+            Open your <Link href="/account">Account page</Link>. You can download everything stored in
+            your account, change your password, or delete the account permanently.
+          </p>
+        ),
+      },
+      {
         q: "What happens if I clear my browser data?",
         a: (
           <p>
