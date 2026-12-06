@@ -26,7 +26,7 @@ import {
   isCurriculumLessonCompleted,
 } from "@/services/progressService";
 import { getTestLevelBySlug } from "@/constants/testLevels";
-import { SKILL_COLOR, SKILL_LABEL } from "@/constants/skillTheme";
+import { SKILL_COLOR } from "@/constants/skillTheme";
 import { SkillIcon } from "@/components/brand/SkillIcon";
 import { cn } from "@/components/lib/cn";
 import { trackEvent } from "@/services/analyticsService";
@@ -34,6 +34,7 @@ import { formatDate } from "@/lib/formatDate";
 import { ListenPlayer } from "@/components/audio/ListenPlayer";
 import { SpeakingPractice } from "@/components/audio/SpeakingPractice";
 import { ChoiceQuestion } from "./ChoiceQuestion";
+import { useI18n } from "@/lib/i18n/client";
 
 type Stage = "learn" | "practise" | "done";
 interface Answer {
@@ -41,13 +42,15 @@ interface Answer {
   correct: boolean;
 }
 
-const STAGES: { id: Stage; label: string }[] = [
-  { id: "learn", label: "Learn" },
-  { id: "practise", label: "Practise" },
-  { id: "done", label: "Results" },
-];
+const STAGE_IDS: Stage[] = ["learn", "practise", "done"];
 
 export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: string; lessonId: string }) {
+  const { t } = useI18n();
+  const T = t.lesson;
+  const STAGES = STAGE_IDS.map((id) => ({
+    id,
+    label: id === "learn" ? T.stepLearn : id === "practise" ? T.stepPractise : T.stepResults,
+  }));
   const [lesson, setLesson] = useState<CurriculumLesson | null | undefined>(undefined);
   const [position, setPosition] = useState<{ index: number; total: number } | null>(null);
   const [stage, setStage] = useState<Stage>("learn");
@@ -137,15 +140,15 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
   if (lesson === undefined) {
     return (
       <main className="max-w-3xl mx-auto px-6 py-16">
-        <p className="text-small text-ink-soft">Loading…</p>
+        <p className="text-small text-ink-soft">{T.loading}</p>
       </main>
     );
   }
   if (lesson === null) {
     return (
       <main className="max-w-3xl mx-auto px-6 py-16">
-        <h1 className="text-h1 mb-4">Lesson not found</h1>
-        <Link href={`/tests/${levelSlug}`} className="btn btn-secondary">Back to the level</Link>
+        <h1 className="text-h1 mb-4">{T.notFound}</h1>
+        <Link href={`/tests/${levelSlug}`} className="btn btn-secondary">{T.backToLevel}</Link>
       </main>
     );
   }
@@ -164,27 +167,27 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
         <div className="max-w-3xl mx-auto px-6">
           <nav aria-label="Breadcrumb" className="lesson-crumbs">
             <Link href={`/tests/${levelSlug}`}>
-              <ArrowLeft size={16} aria-hidden="true" /> {level?.title ?? "Level"}
+              <ArrowLeft size={16} aria-hidden="true" /> {level ? `${level.shortLabel} ${t.levelNames[level.slug] ?? level.title}` : T.backToLevel}
             </Link>
           </nav>
           <div className="lesson-meta">
             <span className="lesson-skill">
-              <SkillIcon skill={lesson.skill} size={16} /> {SKILL_LABEL[lesson.skill]}
+              <SkillIcon skill={lesson.skill} size={16} /> {t.skills[lesson.skill]}
             </span>
             {position ? (
               <span className="text-small text-ink-soft">
-                Lesson {position.index + 1} of {position.total}
+                {T.position(position.index + 1, position.total)}
               </span>
             ) : null}
             {record ? (
               <span className="lesson-done-chip">
-                <Check size={14} strokeWidth={3} aria-hidden="true" /> Completed
+                <Check size={14} strokeWidth={3} aria-hidden="true" /> {T.completed}
               </span>
             ) : null}
           </div>
-          <h1 className="lesson-title">{lesson.title}</h1>
+          <h1 className="lesson-title" lang="en">{lesson.title}</h1>
 
-          <ol className="lesson-steps" aria-label="Lesson steps">
+          <ol className="lesson-steps" aria-label={T.steps}>
             {STAGES.map((s, i) => {
               const active = s.id === currentStage;
               const passed = STAGES.findIndex((x) => x.id === currentStage) > i;
@@ -208,29 +211,27 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
       <div className="max-w-3xl mx-auto px-6 pb-20">
         {/* ------------------------------------------------------ Learn */}
         {currentStage === "learn" ? (
-          <section aria-label="Learn" className="lesson-stage">
+          <section aria-label={T.stepLearn} className="lesson-stage">
             <div className="lesson-concept">
-              <p className="lesson-concept-label">{lesson.introLabel}</p>
-              {lesson.introText ? <p className="lesson-concept-text">{lesson.introText}</p> : null}
+              <p className="lesson-concept-label">{T.introLabel}</p>
+              {lesson.introText ? <p className="lesson-concept-text" lang="en">{lesson.introText}</p> : null}
               {lesson.introList ? (
-                <ul className="lesson-concept-list">
+                <ul className="lesson-concept-list" lang="en">
                   {lesson.introList.map((item) => <li key={item}>{item}</li>)}
                 </ul>
               ) : null}
             </div>
 
-            {lesson.examples ? <Examples items={lesson.examples} /> : null}
+            {lesson.examples ? <Examples items={lesson.examples} label={T.examples} /> : null}
 
             {lesson.passage || lesson.audioScript ? (
               <p className="text-body text-ink-soft mb-8">
-                {lesson.audioScript
-                  ? "Next you will hear a short clip. Play it as many times as you need, then answer the questions."
-                  : "Next you will read a short passage and answer questions about it."}
+                {lesson.audioScript ? T.listenNote : T.readNote}
               </p>
             ) : null}
 
             <button type="button" className="btn btn-primary btn-lg" onClick={() => goTo("practise")}>
-              {isSpeaking ? "Start speaking practice" : `Start practice · ${total} questions`}
+              {isSpeaking ? T.startSpeaking : T.startPractice(total)}
               <ArrowRight size={18} className="ml-2" aria-hidden="true" />
             </button>
           </section>
@@ -238,22 +239,22 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
 
         {/* --------------------------------------------------- Practise */}
         {currentStage === "practise" ? (
-          <section aria-label="Practise" className="lesson-stage">
+          <section aria-label={T.stepPractise} className="lesson-stage">
             {lesson.passage ? (
               <div className="lesson-passage">
-                <p className="lesson-concept-label">Passage</p>
-                <p>{lesson.passage}</p>
+                <p className="lesson-concept-label">{T.passage}</p>
+                <p lang="en">{lesson.passage}</p>
               </div>
             ) : null}
             {lesson.audioScript ? (
               // Transcript unlocks once the current answer is checked — before
               // that it would turn the listening task into a reading task.
-              <ListenPlayer lines={lesson.audioScript} allowTranscript={checked} label="Listening clip" />
+              <ListenPlayer lines={lesson.audioScript} allowTranscript={checked} label={T.listeningClip} />
             ) : null}
             {lesson.examples && !isSpeaking ? (
               <details className="lesson-recap">
-                <summary>See the examples again</summary>
-                <ul>
+                <summary>{T.seeExamples}</summary>
+                <ul lang="en">
                   {lesson.examples.map((ex) => <li key={ex}>{ex}</li>)}
                 </ul>
               </details>
@@ -269,7 +270,7 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
               />
             ) : (
               <>
-                <div className="lesson-progress" aria-label={`Question ${qIndex + 1} of ${total}`}>
+                <div className="lesson-progress" aria-label={T.questionOf(qIndex + 1, total)}>
                   {lesson.questions.map((_, i) => (
                     <span
                       key={i}
@@ -282,7 +283,7 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
                   ))}
                 </div>
                 <p className="text-small text-ink-soft mb-2">
-                  Question {qIndex + 1} of {total}
+                  {T.questionOf(qIndex + 1, total)}
                 </p>
                 <ChoiceQuestion
                   key={qIndex}
@@ -301,7 +302,7 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
 
         {/* ------------------------------------------------------- Done */}
         {currentStage === "done" && record ? (
-          <section aria-label="Results" className="lesson-stage">
+          <section aria-label={T.stepResults} className="lesson-stage">
             <div className={cn("lesson-result", firstTimeDone && "lesson-result-fresh")} role="status">
               <span className="lesson-result-mark" aria-hidden="true">
                 <Check size={34} strokeWidth={3} />
@@ -310,20 +311,20 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
                 <p className="lesson-result-title">
                   {answers.length > 0
                     ? score === total
-                      ? "All correct. Well done!"
-                      : `${score} of ${total} correct`
+                      ? T.allRight
+                      : T.score(score, total)
                     : speakingAllGood !== null
                       ? speakingAllGood
-                        ? "Every sentence came through clearly."
-                        : "Speaking practice done."
-                      : "You have completed this lesson."}
+                        ? T.speakingClear
+                        : T.speakingDone
+                      : T.lessonDone}
                 </p>
-                <p className="text-body text-ink-soft">{lesson.completionMessage}</p>
+                <p className="text-body text-ink-soft" lang="en">{lesson.completionMessage}</p>
               </div>
             </div>
 
             {answers.length > 0 ? (
-              <ol className="lesson-review" aria-label="Your answers">
+              <ol className="lesson-review" aria-label={T.yourAnswers}>
                 {lesson.questions.map((q, i) => {
                   const a = answers[i];
                   if (!a) return null;
@@ -333,18 +334,18 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
                         {a.correct ? <Check size={16} strokeWidth={3} /> : <X size={16} strokeWidth={3} />}
                       </span>
                       <div>
-                        <p className="lesson-review-prompt">{q.prompt}</p>
+                        <p className="lesson-review-prompt" lang="en">{q.prompt}</p>
                         <p className="text-small">
                           {a.correct ? (
-                            <>Your answer: <strong>{a.selected}</strong></>
+                            <>{T.yourAnswer} <strong lang="en">{a.selected}</strong></>
                           ) : (
                             <>
-                              You chose <span className="lesson-strike">{a.selected}</span>. Answer:{" "}
-                              <strong>{q.correctAnswer}</strong>
+                              {T.youChose} <span className="lesson-strike" lang="en">{a.selected}</span>. {T.answer}{" "}
+                              <strong lang="en">{q.correctAnswer}</strong>
                             </>
                           )}
                         </p>
-                        {!a.correct ? <p className="text-small text-ink-soft mt-1">{q.reviewFeedback}</p> : null}
+                        {!a.correct ? <p className="text-small text-ink-soft mt-1" lang="en">{q.reviewFeedback}</p> : null}
                       </div>
                     </li>
                   );
@@ -354,15 +355,15 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
 
             <dl className="lesson-record">
               <div>
-                <dt>First completed</dt>
+                <dt>{T.firstDone}</dt>
                 <dd>{formatDate(record.completedAt)}</dd>
               </div>
               <div>
-                <dt>First attempt</dt>
+                <dt>{T.firstTry}</dt>
                 <dd>
                   {isSpeaking
-                    ? record.correctFirstTry ? "Clear first time" : "Practised"
-                    : record.correctFirstTry ? "All correct" : "Some answers reviewed"}
+                    ? record.correctFirstTry ? T.firstClear : T.practised
+                    : record.correctFirstTry ? T.firstAllRight : T.firstReviewed}
                 </dd>
               </div>
             </dl>
@@ -370,11 +371,11 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
             <div className="flex flex-wrap gap-3">
               {nextStep ? (
                 <Link href={nextStep.href} className="btn btn-primary btn-lg">
-                  {nextStep.label} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+                  {nextStep.kind === "lesson" ? T.nextLesson(nextStep.title ?? "") : nextStep.kind === "test" ? T.nextTest : T.backLevel} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
                 </Link>
               ) : null}
               <button type="button" className="btn btn-secondary btn-lg" onClick={restartPractice}>
-                <RotateCcw size={16} className="mr-2" aria-hidden="true" /> Practise again
+                <RotateCcw size={16} className="mr-2" aria-hidden="true" /> {T.practiseAgain}
               </button>
               <button
                 type="button"
@@ -388,11 +389,11 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
                   goTo("learn");
                 }}
               >
-                Read the lesson again
+                {T.readAgain}
               </button>
             </div>
             <p className="text-small text-ink-soft mt-4">
-              Practising again does not change your first result.
+              {T.againNote}
             </p>
           </section>
         ) : null}
@@ -401,11 +402,11 @@ export function CurriculumLessonView({ levelSlug, lessonId }: { levelSlug: strin
   );
 }
 
-function Examples({ items }: { items: string[] }) {
+function Examples({ items, label }: { items: string[]; label: string }) {
   return (
     <div className="lesson-examples">
-      <p className="lesson-concept-label">Examples</p>
-      <ul>
+      <p className="lesson-concept-label">{label}</p>
+      <ul lang="en">
         {items.map((ex) => (
           <li key={ex}>{ex}</li>
         ))}

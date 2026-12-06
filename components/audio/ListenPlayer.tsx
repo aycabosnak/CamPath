@@ -16,17 +16,20 @@
  */
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/client";
 import { isSynthesisSupported, playLines, stopPlayback, type AudioLine } from "@/services/speechService";
 
 export function ListenPlayer({
   lines,
   allowTranscript = false,
-  label = "Listen",
+  label,
 }: {
   lines: AudioLine[];
   allowTranscript?: boolean;
   label?: string;
 }) {
+  const { t } = useI18n();
+  const A = t.audio;
   const [supported, setSupported] = useState<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -64,31 +67,30 @@ export function ListenPlayer({
 
   return (
     <div className="card mb-6">
-      <p className="card-eyebrow mb-3">🎧 {label}</p>
+      <p className="card-eyebrow mb-3">🎧 {label ?? A.listen}</p>
 
       {supported === false && (
         <p className="text-small text-ink-soft mb-3">
-          Your browser can&apos;t play spoken audio, so the transcript is shown instead. For real listening
-          practice, try Chrome, Edge or Safari.
+          {A.noAudio}
         </p>
       )}
 
       {supported && (
         <div className="flex flex-wrap items-center gap-3 mb-1">
           {!playing ? (
-            <Button variant="primary" onClick={play} aria-label={plays === 0 ? "Play audio" : "Play audio again"}>
-              {plays === 0 ? "▶ Play" : "↻ Play again"}
+            <Button variant="primary" onClick={play} aria-label={plays === 0 ? A.playAria : A.playAgainAria}>
+              {plays === 0 ? `▶ ${A.play}` : `↻ ${A.playAgain}`}
             </Button>
           ) : (
-            <Button variant="secondary" onClick={stop} aria-label="Stop audio">
-              ■ Stop
+            <Button variant="secondary" onClick={stop} aria-label={A.stopAria}>
+              ■ {A.stop}
             </Button>
           )}
           <label className="text-small text-ink-soft flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} disabled={playing} />
-            Slower
+            {A.slower}
           </label>
-          {plays > 0 && <span className="text-caption">Played {plays}×</span>}
+          {plays > 0 && <span className="text-caption">{A.played(plays)}</span>}
         </div>
       )}
 
@@ -98,12 +100,12 @@ export function ListenPlayer({
           className="text-small text-ink-soft underline mt-3"
           onClick={() => setShowTranscript((v) => !v)}
         >
-          {showTranscript ? "Hide transcript" : "Show transcript"}
+          {showTranscript ? A.hideText : A.showText}
         </button>
       )}
 
       {transcriptVisible && (
-        <div className="mt-3" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        <div className="mt-3" lang="en" style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           {lines.map((line, i) => (
             <p key={i} className="text-body" style={{ fontStyle: "italic" }}>
               {hasSpeakers && line.speaker ? <strong style={{ fontStyle: "normal" }}>{line.speaker}: </strong> : null}

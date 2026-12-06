@@ -16,6 +16,7 @@ import { useEffect, useRef } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "@/components/lib/cn";
 import type { UnitQuestion } from "@/lib/mock-data/unitLessons";
+import { useI18n } from "@/lib/i18n/client";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
@@ -36,6 +37,8 @@ export function ChoiceQuestion({
   onNext: () => void;
   isLast: boolean;
 }) {
+  const { t } = useI18n();
+  const Q = t.question;
   const isCorrect = checked && selected === question.correctAnswer;
   const feedbackRef = useRef<HTMLDivElement>(null);
 
@@ -73,7 +76,7 @@ export function ChoiceQuestion({
 
   return (
     <div className="lesson-question">
-      <h2 className="lesson-prompt">{question.prompt}</h2>
+      <h2 className="lesson-prompt" lang="en">{question.prompt}</h2>
 
       <div className="lesson-options" role="radiogroup" aria-label={question.prompt}>
         {question.options.map((option, i) => {
@@ -99,9 +102,9 @@ export function ChoiceQuestion({
               <span className="lesson-option-key" aria-hidden="true">
                 {showRight ? <Check size={16} strokeWidth={3} /> : showWrong ? <X size={16} strokeWidth={3} /> : LETTERS[i]}
               </span>
-              <span className="lesson-option-text">{option}</span>
-              {showRight ? <span className="sr-only">(correct answer)</span> : null}
-              {showWrong ? <span className="sr-only">(your answer, incorrect)</span> : null}
+              <span className="lesson-option-text" lang="en">{option}</span>
+              {showRight ? <span className="sr-only">{Q.correctSr}</span> : null}
+              {showWrong ? <span className="sr-only">{Q.wrongSr}</span> : null}
             </button>
           );
         })}
@@ -119,14 +122,14 @@ export function ChoiceQuestion({
           </span>
           <div>
             <p className="lesson-feedback-title">
-              {isCorrect ? "Correct" : "Not quite"}
+              {isCorrect ? Q.right : Q.wrong}
             </p>
             {!isCorrect ? (
               <p className="lesson-feedback-answer">
-                The answer is <strong>{question.correctAnswer}</strong>
+                {Q.answerIs} <strong lang="en">{question.correctAnswer}</strong>
               </p>
             ) : null}
-            <p className="lesson-feedback-text">{isCorrect ? question.successFeedback : question.reviewFeedback}</p>
+            <p className="lesson-feedback-text" lang="en">{isCorrect ? question.successFeedback : question.reviewFeedback}</p>
           </div>
         </div>
       ) : null}
@@ -134,15 +137,15 @@ export function ChoiceQuestion({
       <div className="lesson-actions">
         {!checked ? (
           <button type="button" className="btn btn-primary btn-lg" disabled={!selected} onClick={onCheck}>
-            Check answer
+            {Q.check}
           </button>
         ) : (
           <button type="button" className="btn btn-primary btn-lg" onClick={onNext}>
-            {isLast ? "See results" : "Next question"}
+            {isLast ? Q.results : Q.next}
           </button>
         )}
         <p className="lesson-hint" aria-hidden="true">
-          {checked ? "Press Enter to continue" : "Press A–D to choose, Enter to check"}
+          {checked ? Q.hintNext : Q.hintChoose}
         </p>
       </div>
     </div>
