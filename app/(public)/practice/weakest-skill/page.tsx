@@ -3,12 +3,14 @@
 /**
  * app/(public)/practice/weakest-skill/page.tsx
  *
- * Real weakest-skill practice: pick a low-mastery skill, answer
- * existing curriculum questions through QuestionInput, score with
- * isAnswerCorrect, then blend mastery from actual performance.
+ * Skill practice: pick a skill (the two weakest are suggested), answer
+ * 5 questions from the curriculum through QuestionInput, then see the
+ * score, the change in the skill and the answer review. Scoring and
+ * the mastery update stay in services/practiceService.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
+import { ArrowLeft, ArrowRight, CheckCircle2, Map as MapIcon, RotateCcw } from "lucide-react";
 import { getMyJourneySummary, type MyJourneySummary } from "@/services/myJourneyService";
 import {
   completePracticeSession,
@@ -18,37 +20,18 @@ import {
   type PracticeSession,
   type PracticeUnavailable,
 } from "@/services/practiceService";
-import { type PlacementAnswerMap, type QuestionReviewItem } from "@/services/placementTestService";
+import { type PlacementAnswerMap } from "@/services/placementTestService";
 import { QuestionInput, isQuestionAnswered } from "@/components/practice/QuestionInput";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { SkillBadge } from "@/components/ui/Badge";
-import { MasteryBarList } from "@/components/ui/MasteryBar";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { AssessmentReview } from "@/components/assessment/AssessmentReview";
+import { SkillIcon } from "@/components/brand/SkillIcon";
+import { SKILL_COLOR } from "@/constants/skillTheme";
 import { trackEvent } from "@/services/analyticsService";
+import { useI18n } from "@/lib/i18n/client";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Skill } from "@/components/types";
+import { cn } from "@/components/lib/cn";
 
-const SKILL_LABEL: Record<Skill, string> = {
-  grammar: "Grammar",
-  vocabulary: "Vocabulary",
-  listening: "Listening",
-  reading: "Reading",
-  useOfEnglish: "Use of English",
-  writing: "Writing",
-  speaking: "Speaking",
-};
-
-const SKILL_DESCRIPTIONS: Record<Skill, string> = {
-  grammar: "Short, focused drills on the grammar points you found hardest.",
-  vocabulary: "Everyday words and phrases, practiced in context.",
-  listening: "Short audio clips with a focus on numbers, times, and key details.",
-  reading: "Short texts with inference and detail questions.",
-  useOfEnglish: "Applying grammar and vocabulary in exam-style tasks.",
-  writing: "Guided practice for common sentence structures and phrases.",
-  speaking: "Listen & Repeat practice with instant word-by-word feedback.",
-};
-
-const ALL_SKILLS = Object.keys(SKILL_LABEL) as Skill[];
+const ALL_SKILLS: Skill[] = ["grammar", "vocabulary", "listening", "reading", "useOfEnglish", "writing", "speaking"];
 
 type Step = "pick" | "questions" | "results";
 type SkillAvailability = PracticeSession | PracticeUnavailable | undefined;
@@ -59,84 +42,60 @@ function splitPrompt(prompt: string): { passage: string | null; questionText: st
   return { passage: prompt.slice(0, idx), questionText: prompt.slice(idx + 2) };
 }
 
+/** Why a skill has no session yet, in the interface language. */
+function unavailableText(u: PracticeUnavailable, P: Dictionary["practice"]) {
+  if (u.skill === "listening" && u.availableCount === 0) return P.unavailableAudio;
+  if (u.availableCount === 0) return P.unavailableNone;
+  return P.unavailableFew(u.availableCount, u.requiredCount);
+}
+
 function SkillPracticeCard({
   skill,
   percentage,
   prepared,
   onStart,
-  actionVariant = "primary",
+  focus = false,
 }: {
   skill: Skill;
   percentage: number;
   prepared: SkillAvailability;
   onStart: (skill: Skill) => void;
-  actionVariant?: "primary" | "secondary";
+  focus?: boolean;
 }) {
+  const { t } = useI18n();
+  const P = t.practice;
   return (
-    <Card>
-      <div className="mb-2">
-        <SkillBadge skill={skill} />
+    <li className={cn("ws-card", focus && "is-focus")} style={{ "--skill": SKILL_COLOR[skill] } as CSSProperties}>
+      <div className="ws-card-head">
+        <span className="ws-card-name">
+          <span className="tq-skill-icon" aria-hidden="true">
+            <SkillIcon skill={skill} size={20} />
+          </span>
+          <span>
+            {t.skills[skill]} <span className="lh-skill-en" lang="en">{t.skillsEn[skill]}</span>
+          </span>
+        </span>
+        <span className="ws-card-pct">{t.placement.pct(percentage)}</span>
       </div>
-      <p className="text-h3 mb-2">{percentage}% mastery</p>
-      <p className="text-small text-ink-soft mb-6">
-        {prepared && isPracticeUnavailable(prepared) ? prepared.message : SKILL_DESCRIPTIONS[skill]}
+      <p className="ws-card-text">
+        {prepared && isPracticeUnavailable(prepared) ? unavailableText(prepared, P) : P.desc[skill]}
       </p>
       {!prepared ? (
-        <p className="text-small text-ink-soft">Checking available questions…</p>
+        <p className="ws-note">{P.checking}</p>
       ) : isPracticeUnavailable(prepared) ? (
-        <p className="text-small text-ink-soft">Practice not available yet.</p>
+        <p className="ws-note">{P.notReady}</p>
       ) : (
-        <Button variant={actionVariant} onClick={() => onStart(skill)}>
-          Start Practice
-        </Button>
+        <button type="button" className={cn("btn", focus ? "btn-primary" : "btn-secondary")} onClick={() => onStart(skill)}>
+          {P.start} <ArrowRight size={16} className="ml-2" aria-hidden="true" />
+        </button>
       )}
-    </Card>
-  );
-}
-
-function PracticeReviewCard({ item }: { item: QuestionReviewItem }) {
-  const { passage, questionText } = splitPrompt(item.questionText);
-  return (
-    <div
-      className="card"
-      style={{
-        borderLeft: `3px solid ${item.isCorrect ? "var(--color-pine)" : "var(--color-sage)"}`,
-      }}
-    >
-      <div className="flex items-center gap-2 mb-3 flex-wrap">
-        <span className="text-caption">Question {item.number}</span>
-        <span className="text-small font-semibold" style={{ marginLeft: "auto" }}>
-          {item.isCorrect ? "Correct" : "Needs Review"}
-        </span>
-      </div>
-      {passage && <p className="text-small text-ink-soft mb-3">{passage}</p>}
-      <p className="text-body mb-4">{questionText}</p>
-      <div className="flex flex-col gap-1 mb-4">
-        <p className="text-small">
-          <span className="text-ink-soft">Your answer: </span>
-          {item.userAnswerText}
-        </p>
-        {!item.isCorrect && (
-          <p className="text-small">
-            <span className="text-ink-soft">Expected answer: </span>
-            {item.correctAnswerText}
-          </p>
-        )}
-      </div>
-      <p className="text-small text-ink-soft">{item.explanation}</p>
-      {item.transcript && (
-        <p className="text-small text-ink-soft mt-3">
-          <span className="text-caption" style={{ display: "block", marginBottom: "4px" }}>
-            Transcript
-          </span>
-          {item.transcript}
-        </p>
-      )}
-    </div>
+    </li>
   );
 }
 
 export default function WeakestSkillPracticePage() {
+  const { t } = useI18n();
+  const P = t.practice;
   const [summary, setSummary] = useState<MyJourneySummary | null | undefined>(undefined);
   const [directRequest, setDirectRequest] = useState<
     { skill: Skill; level: string } | null | undefined
@@ -278,12 +237,15 @@ export default function WeakestSkillPracticePage() {
     setIndex(0);
   }
 
+  const skillStyle = (skill: Skill) => ({ "--skill": SKILL_COLOR[skill], "--lv": SKILL_COLOR[skill] }) as CSSProperties;
+
+  // ---------------------------------------------------------- Questions
   if (step === "questions" && session) {
     const question = session.questions[index];
     const total = session.questions.length;
-    const progressPercent = Math.round((index / total) * 100);
     const hasAnswer = isQuestionAnswered(question, answers[question.id]);
     const { passage, questionText } = splitPrompt(question.prompt);
+    const last = index === total - 1;
 
     function setAnswer(value: unknown) {
       setAnswers((prev) => ({ ...prev, [question.id]: value }));
@@ -292,107 +254,120 @@ export default function WeakestSkillPracticePage() {
     function goNext() {
       if (index < total - 1) {
         setIndex((i) => i + 1);
+        window.scrollTo({ top: 0 });
       } else {
         finishSession();
       }
     }
 
     return (
-      <main className="max-w-2xl mx-auto px-6 py-16">
-        <p className="text-caption mb-2">Practice · {SKILL_LABEL[session.skill]}</p>
-        <ProgressBar value={progressPercent} label={`Question ${index + 1} of ${total}`} />
-
-        <div className="mt-10 mb-8">
-          <div className="mb-3">
-            <SkillBadge skill={question.skill} />
+      <main className="kid-page tq" style={skillStyle(session.skill)}>
+        <div className="max-w-2xl mx-auto px-6 pt-10">
+          <div className="tq-qhead">
+            <p className="tq-en">{P.sessionOf(t.skills[session.skill])}</p>
+            <p className="tq-count">{t.test.questionOf(index + 1, total)}</p>
           </div>
-          {passage && (
-            <Card className="mb-6">
-              <p className="text-body">{passage}</p>
-            </Card>
-          )}
-          <p className="text-h3 mb-6">{questionText}</p>
-          <QuestionInput question={question} value={answers[question.id]} onChange={setAnswer} />
-        </div>
+          <div
+            className="lesson-progress tq-progress"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={index}
+            aria-label={t.test.questionOf(index + 1, total)}
+          >
+            {session.questions.map((q, i) => (
+              <span
+                key={q.id}
+                className={cn(
+                  "lesson-progress-seg",
+                  i === index && "is-current",
+                  i !== index && isQuestionAnswered(q, answers[q.id]) && "is-answered"
+                )}
+              />
+            ))}
+          </div>
 
-        <Button variant="primary" size="lg" disabled={!hasAnswer || isFinishing} onClick={goNext}>
-          {index < total - 1 ? "Next" : "Finish"}
-        </Button>
+          <div className="tq-card">
+            {passage ? <div className="tq-passage" lang="en">{passage}</div> : null}
+            <h2 className="lesson-prompt tq-prompt" lang="en">{questionText}</h2>
+            <QuestionInput key={question.id} question={question} value={answers[question.id]} onChange={setAnswer} />
+          </div>
+
+          <div className="tq-nav">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={index === 0}
+              onClick={() => setIndex((i) => Math.max(0, i - 1))}
+            >
+              <ArrowLeft size={16} className="mr-2" aria-hidden="true" /> {t.test.back}
+            </button>
+            <button type="button" className="btn btn-primary btn-lg" disabled={!hasAnswer || isFinishing} onClick={goNext}>
+              {last ? (
+                <>
+                  <CheckCircle2 size={18} className="mr-2" aria-hidden="true" /> {t.test.finish}
+                </>
+              ) : (
+                <>
+                  {t.test.next} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+                </>
+              )}
+            </button>
+          </div>
+        </div>
       </main>
     );
   }
 
+  // ------------------------------------------------------------ Results
   if (step === "results" && completion) {
-    const needsReview = completion.review.filter((item) => !item.isCorrect);
+    const wrong = completion.review.filter((item) => !item.isCorrect).length;
+    const pct = completion.sessionPercentage;
     return (
-      <main className="max-w-2xl mx-auto px-6 py-16">
-        <p className="text-caption mb-2">Practice</p>
-        <h1 className="text-h1 mb-6">Practice complete.</h1>
+      <main className="kid-page tq" style={skillStyle(completion.skill)}>
+        <div className="max-w-3xl mx-auto px-6 pt-10">
+          <section className="tq-result" aria-labelledby="ws-done">
+            <div className="tq-score" style={{ "--pct": `${pct}%` } as CSSProperties}>
+              <span className="tq-score-num">{completion.correctCount}</span>
+              <span className="tq-score-of">/ {completion.totalCount}</span>
+            </div>
+            <div className="tq-result-body">
+              <p className="tq-en">{P.sessionOf(t.skills[completion.skill])}</p>
+              <h1 id="ws-done" className="tq-result-title">{P.doneTitle}</h1>
+              {masteryTracked ? (
+                <>
+                  <p className="ws-move">
+                    <SkillIcon skill={completion.skill} size={20} /> {t.placement.pct(completion.previousMastery)}
+                    <ArrowRight size={18} aria-hidden="true" /> {t.placement.pct(completion.newMastery)}
+                  </p>
+                  <p className="tq-honest">{P.skillMove}</p>
+                </>
+              ) : (
+                <p className="tq-honest">{P.noBaseResult}</p>
+              )}
+            </div>
+          </section>
 
-        <Card className="mb-4">
-          <div className="mb-2">
-            <SkillBadge skill={completion.skill} />
+          <div className="tq-actions">
+            {summary ? (
+              <>
+                <button type="button" className="btn btn-primary btn-lg" onClick={returnToPick}>
+                  <RotateCcw size={16} className="mr-2" aria-hidden="true" /> {P.another}
+                </button>
+                <Link href="/my-journey" className="btn btn-secondary btn-lg">
+                  <MapIcon size={16} className="mr-2" aria-hidden="true" /> {P.toJourney}
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/practice" className="btn btn-primary btn-lg">{P.browseMore}</Link>
+                <Link href="/level-test" className="btn btn-secondary btn-lg">{t.nav.placement}</Link>
+              </>
+            )}
           </div>
-          <p className="card-eyebrow mb-1">Result</p>
-          <p className="text-data" style={{ fontSize: "28px" }}>
-            {completion.correctCount} / {completion.totalCount}
-          </p>
-        </Card>
 
-        {masteryTracked ? (
-          <Card className="mb-8">
-            <p className="card-eyebrow mb-1">Mastery</p>
-            <p className="text-body">
-              {completion.previousMastery}% → {completion.newMastery}%
-            </p>
-            <p className="text-small text-ink-soft mt-2">
-              Mastery moves toward this session&apos;s result — a short drill does not replace your Placement Test or Progress Check.
-            </p>
-          </Card>
-        ) : (
-          <Card className="mb-8">
-            <p className="card-eyebrow mb-1">Practice result</p>
-            <p className="text-small text-ink-soft">
-              This session was scored, but mastery was not changed because there is no Placement baseline yet.
-            </p>
-          </Card>
-        )}
-
-        <p className="text-h3 mb-4">Question review</p>
-        <div className="flex flex-col gap-4 mb-8">
-          {completion.review.map((item) => (
-            <PracticeReviewCard key={item.number} item={item} />
-          ))}
-        </div>
-
-        {needsReview.length > 0 && (
-          <p className="text-small text-ink-soft mb-8">
-            {needsReview.length === 1
-              ? "One item needs review — look at the explanation above before practising again."
-              : `${needsReview.length} items need review — look at the explanations above before practising again.`}
-          </p>
-        )}
-
-        <div className="flex flex-wrap gap-3">
-          {summary ? (
-            <>
-              <Button variant="primary" onClick={returnToPick}>
-                Practice another skill
-              </Button>
-              <Link href="/my-journey">
-                <Button variant="secondary">Return to My Journey</Button>
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link href="/practice">
-                <Button variant="primary">Browse more practice</Button>
-              </Link>
-              <Link href="/level-test">
-                <Button variant="secondary">Take the Placement Test</Button>
-              </Link>
-            </>
-          )}
+          {wrong > 0 ? <p className="ws-note mb-4">{P.reviewSome(wrong)}</p> : null}
+          <AssessmentReview items={completion.review} />
         </div>
       </main>
     );
@@ -405,103 +380,86 @@ export default function WeakestSkillPracticePage() {
   ) {
     return (
       <main className="max-w-2xl mx-auto px-6 py-16">
-        <p className="text-small text-ink-soft">Loading practice…</p>
+        <p className="text-small text-ink-soft">{P.loading}</p>
       </main>
     );
   }
 
+  // ------------------------------------------- No level test result yet
   if (summary === null) {
     return (
-      <main className="max-w-2xl mx-auto px-6 py-16">
-        <p className="text-h2 mb-4">
-          {directUnavailable ? "Practice isn't available yet." : "Choose practice from the level browser."}
-        </p>
-        <p className="text-body text-ink-soft mb-8">
-          {directUnavailable
-            ? directUnavailable.message
-            : "You can practise without a Placement result. Take the Placement Test when you want personalised recommendations and mastery tracking."}
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/practice">
-            <Button variant="primary">Browse practice</Button>
-          </Link>
-          <Link href="/level-test">
-            <Button variant="secondary">Take the Placement Test</Button>
-          </Link>
+      <main className="kid-page tq">
+        <div className="max-w-md mx-auto px-6 tq-end">
+          <h1 className="tq-title">{directUnavailable ? P.unavailableTitle : P.browseTitle}</h1>
+          <p className="tq-lead">{directUnavailable ? unavailableText(directUnavailable, P) : P.browseText}</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/practice" className="btn btn-primary btn-lg">{P.browseMore}</Link>
+            <Link href="/level-test" className="btn btn-secondary btn-lg">{t.nav.placement}</Link>
+          </div>
         </div>
       </main>
     );
   }
 
+  // --------------------------------------------------------------- Pick
   const weakestTwo = [...summary.masteryBySkill].sort((a, b) => a.percentage - b.percentage).slice(0, 2);
+  const weakestSet = new Set(weakestTwo.map((w) => w.skill));
   const availabilityReady = summary.masteryBySkill.every((item) => Boolean(availability[item.skill]));
   const availableSkills = summary.masteryBySkill.filter((item) => {
     const prepared = availability[item.skill];
-    return prepared && !isPracticeUnavailable(prepared);
+    return prepared && !isPracticeUnavailable(prepared) && !weakestSet.has(item.skill);
   });
 
   return (
-    <main className="max-w-2xl mx-auto px-6 py-16">
-      <p className="text-caption mb-2">Practice</p>
-      <h1 className="text-h1 mb-3">Focused skill practice</h1>
-      <p className="text-body text-ink-soft mb-8">
-        Start with a recommendation or choose any real practice available at your current level.
-      </p>
+    <main className="kid-page">
+      <header className="kid-page-head">
+        <div className="max-w-4xl mx-auto px-6">
+          <p className="tq-en" lang="en">{P.en}</p>
+          <h1 className="kid-page-title">{P.pickTitle}</h1>
+          <p className="kid-page-lead">{P.pickLead}</p>
+        </div>
+      </header>
 
-      <Card className="mb-8">
-        <p className="card-eyebrow mb-3">Mastery by Skill</p>
-        <MasteryBarList items={summary.masteryBySkill} />
-      </Card>
-
-      <p className="card-eyebrow mb-2">Recommended</p>
-      <h2 className="text-h3 mb-2">Weakest skills</h2>
-      <p className="text-small text-ink-soft mb-4">
-        The skills that currently need the most work, based on your mastery.
-      </p>
-
-      <div className="grid gap-4 mb-10" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
-        {weakestTwo.map((item) => (
-          <SkillPracticeCard
-            key={item.skill}
-            skill={item.skill}
-            percentage={item.percentage}
-            prepared={availability[item.skill]}
-            onStart={startPractice}
-            actionVariant="primary"
-          />
-        ))}
-      </div>
-
-      <p className="card-eyebrow mb-2">All skills</p>
-      <h2 className="text-h3 mb-2">All available practice</h2>
-      <p className="text-small text-ink-soft mb-4">
-        Any skill with real practice content at your current level — including Listening when audio exists.
-      </p>
-
-      {!availabilityReady ? (
-        <p className="text-small text-ink-soft mb-8">Checking available questions…</p>
-      ) : availableSkills.length === 0 ? (
-        <p className="text-small text-ink-soft mb-8">
-          No practice sessions are available at this level yet.
-        </p>
-      ) : (
-        <div className="grid gap-4 mb-8" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
-          {availableSkills.map((item) => (
+      <div className="max-w-4xl mx-auto px-6">
+        <h2 className="kid-h2-left">{P.weakest}</h2>
+        <p className="text-small text-ink-soft">{P.weakestSub}</p>
+        <ul className="ws-grid">
+          {weakestTwo.map((item) => (
             <SkillPracticeCard
               key={item.skill}
               skill={item.skill}
               percentage={item.percentage}
               prepared={availability[item.skill]}
               onStart={startPractice}
-              actionVariant="secondary"
+              focus
             />
           ))}
-        </div>
-      )}
+        </ul>
 
-      <Link href="/my-journey">
-        <Button variant="tertiary">Return to My Journey</Button>
-      </Link>
+        <h2 className="kid-h2-left">{P.all}</h2>
+        <p className="text-small text-ink-soft">{P.allSub}</p>
+        {!availabilityReady ? (
+          <p className="ws-note my-6">{P.checking}</p>
+        ) : availableSkills.length === 0 ? (
+          <p className="ws-note my-6">{P.noneAtLevel}</p>
+        ) : (
+          <ul className="ws-grid">
+            {availableSkills.map((item) => (
+              <SkillPracticeCard
+                key={item.skill}
+                skill={item.skill}
+                percentage={item.percentage}
+                prepared={availability[item.skill]}
+                onStart={startPractice}
+              />
+            ))}
+          </ul>
+        )}
+
+        <Link href="/my-journey" className="lh-back">
+          <ArrowLeft size={16} aria-hidden="true" /> {P.toJourney}
+        </Link>
+      </div>
     </main>
   );
 }

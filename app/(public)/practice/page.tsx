@@ -1,16 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+/**
+ * app/(public)/practice/page.tsx
+ *
+ * Practice hub: a suggestion based on the learner's skills (or a nudge
+ * to take the level test), then every level with the skills that have
+ * enough questions for a 5-question session.
+ */
+import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
-import {
-  getLearningLevels,
-  type LearningLevelOverview,
-} from "@/services/learningDiscoveryService";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { SkillBadge } from "@/components/ui/Badge";
+import { ArrowRight, Compass, Dumbbell } from "lucide-react";
+import { getLearningLevels, type LearningLevelOverview } from "@/services/learningDiscoveryService";
+import { SKILL_COLOR } from "@/constants/skillTheme";
+import { levelColor } from "@/constants/levelTheme";
+import { SkillIcon } from "@/components/brand/SkillIcon";
+import { useI18n } from "@/lib/i18n/client";
 
 export default function PracticePage() {
+  const { t } = useI18n();
+  const P = t.practice;
   const [levels, setLevels] = useState<LearningLevelOverview[] | null>(null);
 
   useEffect(() => {
@@ -20,103 +28,102 @@ export default function PracticePage() {
   if (!levels) {
     return (
       <main className="max-w-4xl mx-auto px-6 py-16">
-        <p className="text-small text-ink-soft">Checking available practice…</p>
+        <p className="text-small text-ink-soft">{P.loading}</p>
       </main>
     );
   }
 
   const recommended = levels.find((level) => level.isRecommended);
+  const name = (l: LearningLevelOverview) => `${l.meta.shortLabel} ${t.levelNames[l.meta.slug] ?? l.meta.title}`;
 
   return (
-    <main className="max-w-4xl mx-auto px-6 py-16">
-      <section className="mb-12">
-        <p className="text-caption mb-2">Practice</p>
-        <h1 className="text-display-l mb-4">Focus on one skill.</h1>
-        <p className="text-body-l text-ink-soft max-w-2xl">
-          Choose a level and skill for a short scored session, or let CamPath
-          recommend practice from your current mastery.
-        </p>
-      </section>
+    <main className="kid-page">
+      <header className="kid-page-head">
+        <div className="max-w-5xl mx-auto px-6">
+          <p className="tq-en" lang="en">{P.en}</p>
+          <h1 className="kid-page-title">{P.title}</h1>
+          <p className="kid-page-lead">{P.lead}</p>
+        </div>
+      </header>
 
-      {recommended ? (
-        <Card className="mb-12 level-recommendation">
-          <div className="flex flex-wrap items-center justify-between gap-5">
-            <div>
-              <p className="card-eyebrow mb-2">Based on your progress</p>
-              <h2 className="text-h2 mb-1">Practice your weakest skills</h2>
-              <p className="text-small text-ink-soft">
-                CamPath uses your {recommended.meta.title} mastery to recommend where to focus.
-              </p>
+      <div className="max-w-5xl mx-auto px-6">
+        {recommended ? (
+          <div className="lv-mine" style={{ "--lv": levelColor(recommended.meta.slug) } as CSSProperties}>
+            <span className="lv-badge lv-badge-lg" aria-hidden="true">{recommended.meta.shortLabel}</span>
+            <div className="lv-mine-body">
+              <p className="lv-mine-label">{P.mineLabel}</p>
+              <p className="lv-mine-title">{P.mineTitle}</p>
+              <p className="text-small text-ink-soft">{P.mineText(name(recommended))}</p>
             </div>
-            <Link href="/practice/weakest-skill">
-              <Button variant="primary">View recommendations</Button>
+            <Link href="/practice/weakest-skill" className="btn btn-primary btn-lg">
+              {P.mineCta} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
             </Link>
           </div>
-        </Card>
-      ) : (
-        <Card className="mb-12">
-          <div className="flex flex-wrap items-center justify-between gap-5">
-            <div>
-              <p className="card-eyebrow mb-2">Personalised practice</p>
-              <h2 className="text-h3 mb-1">Not sure where to focus?</h2>
-              <p className="text-small text-ink-soft">
-                Take the Placement Test for recommendations and mastery tracking,
-                or choose a level and skill below.
-              </p>
+        ) : (
+          <div className="lv-mine lv-mine-plain">
+            <span className="lv-mine-icon" aria-hidden="true">
+              <Compass size={28} />
+            </span>
+            <div className="lv-mine-body">
+              <p className="lv-mine-label">{P.noBaseLabel}</p>
+              <p className="lv-mine-title">{P.noBaseTitle}</p>
+              <p className="text-small text-ink-soft">{P.noBaseText}</p>
             </div>
-            <Link href="/level-test">
-              <Button variant="primary">Take the Placement Test</Button>
+            <Link href="/level-test" className="btn btn-primary btn-lg">
+              {P.noBaseCta} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
             </Link>
           </div>
-        </Card>
-      )}
+        )}
 
-      <section>
-        <p className="card-eyebrow mb-2">Browse practice</p>
-        <h2 className="text-h2 mb-2">Choose a level and skill</h2>
-        <p className="text-small text-ink-soft mb-6">
-          Only skills with enough real questions are available. Listening uses
-          its own Practice-only audio bank.
-        </p>
+        <h2 className="kid-h2-left">{P.browse}</h2>
+        <p className="text-small text-ink-soft mb-6">{P.browseSub}</p>
 
-        <div className="flex flex-col gap-4">
+        <ul className="prac-levels">
           {levels.map((level) => {
             const available = level.areas.filter((area) => area.practiceHref);
             return (
-              <Card key={level.meta.slug}>
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="max-w-sm">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="badge badge-neutral">{level.meta.shortLabel}</span>
-                      {level.isRecommended && <span className="badge badge-pine">Your level</span>}
-                    </div>
-                    <h3 className="text-h3 mb-1">{level.meta.title}</h3>
-                    <p className="text-small text-ink-soft">
-                      {available.length
-                        ? `${available.length} focused practice ${available.length === 1 ? "area" : "areas"} available.`
-                        : "Focused practice is coming soon for this level."}
+              <li
+                key={level.meta.slug}
+                className="prac-level"
+                style={{ "--lv": levelColor(level.meta.slug) } as CSSProperties}
+              >
+                <div className="prac-level-head">
+                  <span className="lv-badge" aria-hidden="true">{level.meta.shortLabel}</span>
+                  <div className="min-w-0">
+                    <p className="lv-card-title">
+                      <span className="sr-only">{level.meta.shortLabel} </span>
+                      {t.levelNames[level.meta.slug] ?? level.meta.title}
+                    </p>
+                    <p className="lv-card-count">
+                      {level.isRecommended ? <span className="lv-mine-chip mr-2">{P.yourLevel}</span> : null}
+                      {available.length ? P.areas(available.length) : null}
                     </p>
                   </div>
-
-                  <div className="flex flex-wrap gap-2" aria-label={`${level.meta.title} practice`}>
-                    {available.length ? (
-                      available.map((area) => (
-                        <Link key={area.skill} href={area.practiceHref!}>
-                          <span className="skill-action">
-                            <SkillBadge skill={area.skill} />
-                          </span>
-                        </Link>
-                      ))
-                    ) : (
-                      <span className="text-caption normal-case">Coming Soon</span>
-                    )}
-                  </div>
                 </div>
-              </Card>
+                {available.length ? (
+                  <div className="prac-level-skills" aria-label={name(level)}>
+                    {available.map((area) => (
+                      <Link
+                        key={area.skill}
+                        href={area.practiceHref!}
+                        className="tq-skill-chip prac-skill-link"
+                        style={{ "--skill": SKILL_COLOR[area.skill] } as CSSProperties}
+                      >
+                        <SkillIcon skill={area.skill} size={16} /> {t.skills[area.skill]}
+                        <span className="tq-skill-chip-en" lang="en">{t.skillsEn[area.skill]}</span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="prac-level-soon">
+                    <Dumbbell size={16} aria-hidden="true" /> {P.soon}
+                  </p>
+                )}
+              </li>
             );
           })}
-        </div>
-      </section>
+        </ul>
+      </div>
     </main>
   );
 }
