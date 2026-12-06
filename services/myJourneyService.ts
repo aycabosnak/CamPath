@@ -20,7 +20,7 @@
 import { TEST_LEVELS, getTestLevelBySlug, getTestLevelSlugForStage } from "@/constants/testLevels";
 import { PLACEMENT_RESULT_STORAGE_KEY } from "@/constants/storageKeys";
 import { deriveReadinessStatus, type PlacementResult } from "@/services/placementTestService";
-import { getLevelProgress, type LevelProgressItem } from "@/services/curriculumService";
+import { getLessonsForLevel, getLevelProgress, type LevelProgressItem } from "@/services/curriculumService";
 import { getProgressState, getMilestones, type MilestoneRecord } from "@/services/progressService";
 import type { StageName, CefrLevel, Skill, ReadinessStatus } from "@/components/types";
 
@@ -51,6 +51,27 @@ export interface MyJourneySummary {
   /** Now flows through this service instead of being read directly
    *  by the page component (Production Readiness Audit, point 7). */
   milestones: MilestoneRecord[];
+  /** Skill mastery from the Placement Test, to show change since then. */
+  baselineBySkill: Partial<Record<Skill, number>>;
+  /** Level the Placement Test put the learner on. */
+  startLevelSlug: string;
+  placementCompletedAt: string | null;
+  /** Every step of the current level, in order, with completion. */
+  levelItems: LevelProgressItem[];
+  /** Lessons, tests and checks, newest first. */
+  recentActivity: JourneyActivity[];
+  /** ISO dates (YYYY-MM-DD) the learner studied on. */
+  studyDates: string[];
+  totals: { lessons: number; tests: number; minutes: number; days: number };
+}
+
+export interface JourneyActivity {
+  kind: "lesson" | "test" | "progressCheck";
+  title: string;
+  levelLabel: string;
+  at: string;
+  detail: string;
+  href: string;
 }
 
 const SKILL_ORDER: Skill[] = ["grammar", "vocabulary", "listening", "reading", "useOfEnglish", "writing"];
@@ -95,6 +116,51 @@ function findWeakestSkill(masteryBySkill: Array<{ skill: Skill; percentage: numb
   return masteryBySkill.reduce((weakest, current) =>
     current.percentage < weakest.percentage ? current : weakest
   ).skill;
+}
+
+/** Recent lessons, Mixed Tests and Progress Checks, newest first. */
+async function buildRecentActivity(progress: ReturnType<typeof getProgressState>, limit = 6): Promise<JourneyActivity[]> {
+  const activity: JourneyActivity[] = [];
+  for (const level of SEQUENTIAL_LEVELS) {
+    const lessons = await getLessonsForLevel(level.slug);
+    for (const lesson of lessons) {
+      const record = progress.curriculumCompletions[lesson.id];
+      if (!record) continue;
+      activity.push({
+        kind: "lesson",
+        title: lesson.title,
+        levelLabel: level.shortLabel,
+        at: record.completedAt,
+        detail: record.correctFirstTry ? "All correct first time" : "Completed",
+        href: `/tests/${level.slug}/lessons/${lesson.id}`,
+      });
+    }
+    const check = progress.progressChecks[level.slug];
+    if (check) {
+      activity.push({
+        kind: "progressCheck",
+        title: "Progress Check",
+        levelLabel: level.shortLabel,
+        at: check.completedAt,
+        detail: `${check.correctCount} of ${check.totalCount} correct`,
+        href: `/tests/${level.slug}/progress-check`,
+      });
+    }
+  }
+  for (const [key, attempt] of Object.entries(progress.testAttempts)) {
+    const [levelSlug, testId] = key.split(":");
+    const level = getTestLevelBySlug(levelSlug);
+    if (!level || !testId) continue;
+    activity.push({
+      kind: "test",
+      title: "Mixed Test",
+      levelLabel: level.shortLabel,
+      at: attempt.completedAt,
+      detail: `${attempt.correctCount} of ${attempt.totalCount} correct`,
+      href: `/tests/${levelSlug}/${testId}`,
+    });
+  }
+  return activity.sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
 }
 
 export async function getMyJourneySummary(): Promise<MyJourneySummary | null> {
@@ -189,5 +255,17 @@ export async function getMyJourneySummary(): Promise<MyJourneySummary | null> {
     currentLevelSlug,
     fromPlacementTest: { stage: placement.stage, cefr: placement.cefr },
     milestones,
+    baselineBySkill: placement.skill_breakdown,
+    startLevelSlug: getTestLevelSlugForStage(placement.stage),
+    placementCompletedAt: placement.completedAt ?? null,
+    levelItems: levelProgress.items,
+    recentActivity: await buildRecentActivity(progress),
+    studyDates: [...progress.studyDates].sort(),
+    totals: {
+      lessons: Object.keys(progress.curriculumCompletions).length,
+      tests: Object.keys(progress.testAttempts).length + Object.keys(progress.progressChecks).length,
+      minutes: progress.studyTimeMinutes,
+      days: progress.studyDates.length,
+    },
   };
 }
