@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
 
 /**
  * InfoPage
@@ -25,18 +26,19 @@ export function InfoPage({
   sections?: InfoSectionLink[];
   children: React.ReactNode;
 }) {
+  const I = getT().info;
   return (
     <main className="info-page max-w-4xl mx-auto px-6 py-16">
       <header className="info-head">
         <h1 className="text-display-l mb-4">{title}</h1>
         <p className="text-body-l text-ink-soft">{intro}</p>
-        {updated ? <p className="text-small text-ink-soft mt-4">Last updated {updated}</p> : null}
+        {updated ? <p className="text-small text-ink-soft mt-4">{I.updated(updated)}</p> : null}
       </header>
 
       <div className={sections ? "info-layout" : undefined}>
         {sections ? (
-          <nav aria-label="On this page" className="info-toc">
-            <p className="text-small font-semibold mb-2">On this page</p>
+          <nav aria-label={I.onPage} className="info-toc">
+            <p className="text-small font-semibold mb-2">{I.onPage}</p>
             <ul>
               {sections.map((section) => (
                 <li key={section.id}>
@@ -62,13 +64,14 @@ export function InfoSection({ id, title, children }: { id: string; title: string
 }
 
 export function ContactLine({ showFaq = true }: { showFaq?: boolean }) {
+  const I = getT().info;
   return (
     <p>
-      Questions or requests: open an issue on{" "}
-      <a href={CONTACT_URL} target="_blank" rel="noreferrer">CamPath&rsquo;s GitHub page</a>.
+      {I.contact}{" "}
+      <a href={CONTACT_URL} target="_blank" rel="noreferrer">{I.contactLink}</a>.
       {showFaq ? (
         <>
-          {" "}You can also read the <Link href="/faq">FAQ</Link>.
+          {" "}{I.faqToo} <Link href="/faq">{I.faqLink}</Link>.
         </>
       ) : null}
     </p>
