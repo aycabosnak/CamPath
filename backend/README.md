@@ -31,6 +31,8 @@ dotnet test
 | POST | `/api/auth/register` | – | Create account → `{ accessToken, expiresAt, user }` |
 | POST | `/api/auth/login` | – | Sign in → same shape |
 | GET | `/api/auth/me` | JWT | Current user |
+| POST | `/api/auth/forgot-password` | – | Email a one-time reset link (always 204, rate limited) |
+| POST | `/api/auth/reset-password` | – | Set a new password with the link's code (400 if used or expired) |
 | PATCH / DELETE | `/api/account` | JWT | Change display name / delete the account (password required; cascades to progress, memberships and owned classes) |
 | POST | `/api/account/password` | JWT | Change password (current password required, rate-limited) |
 | GET | `/api/account/export` | JWT | Everything stored about the account, as a JSON download |
@@ -74,6 +76,7 @@ Implementation: `Services/ProgressSyncService.cs`. Unique indexes on `(UserId, k
 - Login returns the same message for "unknown email" and "wrong password".
 - Login/register are rate limited per IP (`RateLimiting:AuthPermitLimit`, default 10/min).
 - The JWT signing key is **not** in `appsettings.json`. Development uses a dev-only key; anywhere else set `Jwt__SigningKey` (32+ bytes) or the app refuses to start.
+- Password reset links are random 32-byte codes, stored only as SHA-256 hashes, valid for 1 hour and usable once. A new request replaces older links (at most one email per minute per account). The code sits in the URL fragment (`/reset-password#token=…`), so it never reaches server logs. "Forgot password" answers the same way for unknown emails.
 - Sync payloads are validated and capped (500 entries per collection, 64 KB placement result).
 
 ## Docker
@@ -96,6 +99,21 @@ tests/CamPath.Api.Tests/
   AuthTests, ProgressSyncTests, CamPathApiFactory
 ```
 
+## Email (password reset)
+
+Set these to send real email through any SMTP provider (Brevo, Resend, Gmail, a school mail server):
+
+```
+Email__SmtpHost=smtp.example.com
+Email__SmtpPort=587
+Email__SmtpUser=...
+Email__SmtpPassword=...
+Email__From="CamPath <no-reply@your-domain>"
+Email__FrontendBaseUrl=https://your-site
+```
+
+Without `Email__SmtpHost`, emails are not sent. In Development the whole email, link included, is written to the console so the flow can be tried locally; elsewhere only a warning is logged.
+
 ## Not built yet
 
-Refresh tokens, password reset, email verification, writing review for teachers. See `docs/PROJECT_STATUS.md`.
+Refresh tokens, email verification, signing out other devices after a password change, writing review for teachers. See `docs/PROJECT_STATUS.md`.

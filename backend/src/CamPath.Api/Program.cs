@@ -50,6 +50,14 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<ProgressSyncService>();
 builder.Services.AddScoped<ClassroomService>();
 
+// Password reset emails: SMTP when Email:SmtpHost is set, otherwise logged.
+builder.Services.Configure<EmailOptions>(config.GetSection(EmailOptions.Section));
+builder.Services.AddSingleton<IEmailSender>(sp =>
+    sp.GetRequiredService<IOptions<EmailOptions>>().Value.SmtpConfigured
+        ? ActivatorUtilities.CreateInstance<SmtpEmailSender>(sp)
+        : ActivatorUtilities.CreateInstance<LogEmailSender>(sp));
+builder.Services.AddScoped<PasswordResetService>();
+
 // ------------------------------------------------------ rate limiting
 // Login/register are the endpoints worth brute-forcing, so they get a
 // per-IP fixed window. Everything else is behind a JWT already.

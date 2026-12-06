@@ -14,7 +14,7 @@ namespace CamPath.Api.Controllers;
 [ApiController]
 [Route("api/auth")]
 [Produces("application/json")]
-public class AuthController(AppDbContext db, IPasswordHasher<User> hasher, ITokenService tokens) : ControllerBase
+public class AuthController(AppDbContext db, IPasswordHasher<User> hasher, ITokenService tokens, PasswordResetService resets) : ControllerBase
 {
     /// <summary>Create an account and sign in.</summary>
     [HttpPost("register")]
@@ -64,6 +64,33 @@ public class AuthController(AppDbContext db, IPasswordHasher<User> hasher, IToke
             await db.SaveChangesAsync(ct);
         }
         return Ok(Issue(user));
+    }
+
+    /// <summary>
+    /// Email a one-time password reset link. Always answers 204, whether or
+    /// not the email belongs to an account, so it can't be used to find
+    /// out who is registered.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken ct)
+    {
+        await resets.RequestAsync(request.Email, request.Language, ct);
+        return NoContent();
+    }
+
+    /// <summary>Set a new password with the code from a reset link.</summary>
+    [HttpPost("reset-password")]
+    [EnableRateLimiting(RateLimitPolicies.Auth)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
+    {
+        return await resets.ResetAsync(request.Token, request.NewPassword, ct)
+            ? NoContent()
+            : BadRequest(new ErrorResponse("This reset link is invalid or has expired."));
     }
 
     /// <summary>The signed-in user.</summary>

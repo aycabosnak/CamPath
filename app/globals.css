@@ -1916,3 +1916,11 @@
   .ws-move { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; margin: 6px 0 6px; }
   @media (max-width: 640px) { .ws-grid { grid-template-columns: 1fr; } }
 }
+
+/* Password reset */
+@layer components {
+  .reset-icon {
+    display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 18px; margin: 16px 0 18px;
+    background: var(--tone-2-soft); color: var(--tone-2);
+  }
+}

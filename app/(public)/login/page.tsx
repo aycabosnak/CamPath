@@ -221,6 +221,13 @@ export default function LoginPage() {
           required
         />
         {mode === "signUp" && <p className="text-caption mb-4">{A.min8}</p>}
+        {mode === "signIn" && (
+          <p className="text-small mb-4 -mt-2">
+            <Link href="/forgot-password" className="underline underline-offset-2">
+              {t.reset.forgotLink}
+            </Link>
+          </p>
+        )}
 
         {error && (
           <Card className="mb-4">

@@ -87,6 +87,10 @@ function PrivacyTr() {
               <td>Sadece tek yönlü şifrelenmiş (hash) olarak saklanır. CamPath dahil kimse okuyamaz.</td>
             </tr>
             <tr>
+              <td>Şifre yenileme bağlantısı</td>
+              <td>&ldquo;Şifremi unuttum&rdquo; dediğinde e-postana gönderilir. Kodu sadece tek yönlü şifrelenmiş olarak, en fazla 1 saat saklanır.</td>
+            </tr>
+            <tr>
               <td>Hesap türü</td>
               <td>Öğrenci ya da öğretmen; doğru sayfaları göstermek için.</td>
             </tr>
@@ -220,6 +224,10 @@ function PrivacyEn() {
             <tr>
               <td>Password</td>
               <td>Stored only as a one-way hash. Nobody, including CamPath, can read it.</td>
+            </tr>
+            <tr>
+              <td>Password reset link</td>
+              <td>Emailed when you use &ldquo;Forgot your password?&rdquo;. Its code is kept only as a one-way hash, for at most 1 hour.</td>
             </tr>
             <tr>
               <td>Account type</td>

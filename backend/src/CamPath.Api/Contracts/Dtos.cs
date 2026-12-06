@@ -22,6 +22,20 @@ public record LoginRequest(
      EmailAddress(ErrorMessage = "Enter a valid email address.")] string Email,
     [Required(ErrorMessage = "Password is required.")] string Password);
 
+public record ForgotPasswordRequest(
+    [Required(ErrorMessage = "Email is required."),
+     EmailAddress(ErrorMessage = "Enter a valid email address."),
+     MaxLength(254)] string Email,
+    /// <summary>"tr" or "en": the language of the email. Defaults to Turkish.</summary>
+    string? Language = null);
+
+public record ResetPasswordRequest(
+    [Required(ErrorMessage = "The reset link is missing its code."),
+     MaxLength(100)] string Token,
+    [Required(ErrorMessage = "Enter a new password."),
+     MinLength(8, ErrorMessage = "Password must be at least 8 characters."),
+     MaxLength(128, ErrorMessage = "Password must be at most 128 characters.")] string NewPassword);
+
 public record UserDto(Guid Id, string Email, string DisplayName, string Role, DateTime CreatedAt);
 
 public record AuthResponse(string AccessToken, DateTime ExpiresAt, UserDto User);

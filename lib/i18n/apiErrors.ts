@@ -29,6 +29,8 @@ const TR: Record<string, string> = {
   "Enter the class code.": "Sınıf kodunu yaz.",
   "No class has that code. Check it with your teacher.": "Bu kodla bir sınıf yok. Kodu öğretmenine sor.",
   "This is your own class — share the code with your students instead.": "Bu senin kendi sınıfın. Kodu öğrencilerinle paylaş.",
+  "This reset link is invalid or has expired.": "Bu bağlantı geçersiz ya da süresi dolmuş. Yeni bir bağlantı iste.",
+  "The reset link is missing its code.": "Bağlantının kodu eksik. E-postadaki bağlantıyı tekrar aç.",
   "Too many attempts. Please wait a minute and try again.": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar dene.",
 };
 
