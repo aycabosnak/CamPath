@@ -20,12 +20,12 @@ module.exports = {
       colors: {
         // Base
         paper: {
-          DEFAULT: "#F1F3F0",
+          DEFAULT: "#FFFFFF",
           raised: "#FFFFFF",
         },
         ink: {
-          DEFAULT: "#16232C",
-          soft: "#4B5A5F",
+          DEFAULT: "#191919",
+          soft: "#55595C",
         },
         // Brand accent — primary interactive color
         pine: {
@@ -50,23 +50,23 @@ module.exports = {
           DEFAULT: "#8C4A3B",
           soft: "rgba(140,74,59,0.12)",
         },
-        line: "#DCE0D9",
+        line: "#E3E4E6",
       },
       fontFamily: {
         // Headings only (H1/H2/Display). Never body copy.
-        display: ["Newsreader", "Georgia", "serif"],
+        display: ["var(--font-figtree)", "Helvetica", "Arial", "sans-serif"],
         // Default body typeface for all long-form / UI text.
-        body: ["'Source Sans 3'", "-apple-system", "sans-serif"],
+        body: ["var(--font-figtree)", "Helvetica", "Arial", "sans-serif"],
         // Reserved for anything representing real, measured data:
         // scores, percentages, durations, dates. Never decorative.
         mono: ["'IBM Plex Mono'", "ui-monospace", "monospace"],
       },
       fontSize: {
-        "display-xl": ["56px", { lineHeight: "64px", fontWeight: "500" }],
-        "display-l": ["40px", { lineHeight: "48px", fontWeight: "500" }],
-        h1: ["32px", { lineHeight: "40px", fontWeight: "500" }],
-        h2: ["24px", { lineHeight: "32px", fontWeight: "500" }],
-        h3: ["20px", { lineHeight: "28px", fontWeight: "600" }],
+        "display-xl": ["64px", { lineHeight: "68px", fontWeight: "800", letterSpacing: "-0.03em" }],
+        "display-l": ["44px", { lineHeight: "50px", fontWeight: "700", letterSpacing: "-0.025em" }],
+        h1: ["32px", { lineHeight: "40px", fontWeight: "700", letterSpacing: "-0.02em" }],
+        h2: ["24px", { lineHeight: "32px", fontWeight: "700", letterSpacing: "-0.015em" }],
+        h3: ["20px", { lineHeight: "28px", fontWeight: "700" }],
         "body-l": ["18px", { lineHeight: "28px" }],
         body: ["16px", { lineHeight: "24px" }],
         small: ["14px", { lineHeight: "20px" }],

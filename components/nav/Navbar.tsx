@@ -78,7 +78,7 @@ export function Navbar() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "site-nav-link text-small",
-                    active ? "text-pine font-semibold" : "text-ink-soft"
+                    active ? "text-ink font-semibold" : "text-ink-soft"
                   )}
                 >
                   {link.label}

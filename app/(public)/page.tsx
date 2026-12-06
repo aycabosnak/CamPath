@@ -2,8 +2,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { SkillBadge } from "@/components/ui/Badge";
 import { MasteryBarList } from "@/components/ui/MasteryBar";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -12,6 +10,9 @@ import { masteryTone } from "@/components/teacher/TeacherGate";
 import { RouteMap } from "@/components/brand/RouteMap";
 import { SkillIcon } from "@/components/brand/SkillIcon";
 import { SKILL_COLOR, SKILL_LABEL } from "@/constants/skillTheme";
+import { TEST_LEVELS } from "@/constants/testLevels";
+import { CAMBRIDGE_EXAMS } from "@/constants/cambridgeExams";
+import { ArrowRight, BookMarked, Compass, Gift, LayoutGrid, LockOpen, MessageSquareText, Sparkles, Users } from "lucide-react";
 import type { Skill } from "@/components/types";
 
 const PLACEMENT_SKILLS: Skill[] = ["grammar", "vocabulary", "listening", "reading", "useOfEnglish", "writing"];
@@ -24,30 +25,6 @@ const SKILL_BLURB: Partial<Record<Skill, string>> = {
   writing: "Forms, emails, opinions and essays.",
   speaking: "Listen, repeat, and see which words came through.",
 };
-
-const PRODUCT_PILLARS = [
-  {
-    eyebrow: "Find my level",
-    title: "Start from evidence.",
-    body: "A short six-skill Placement Test estimates your CEFR level and gives you a practical starting point.",
-    href: "/level-test",
-    action: "Take the Placement Test",
-  },
-  {
-    eyebrow: "Learn by level",
-    title: "Follow a clear curriculum.",
-    body: "Lessons with examples and guided practice from A1 to C1 — including listening and speaking.",
-    href: "/learn",
-    action: "Browse levels",
-  },
-  {
-    eyebrow: "Practise & test",
-    title: "Check what has stuck.",
-    body: "Focused skill practice, a Mixed Test per level, and a Progress Check with reviewed answers.",
-    href: "/tests",
-    action: "View tests",
-  },
-];
 
 /* Illustrative data for the two product previews. Shown with an
  * "Example" label — never presented as real learners or results. */
@@ -126,163 +103,200 @@ function ClassPreview() {
   );
 }
 
+const WHY = [
+  { icon: Gift, title: "Free, all of it", body: "Every level, lesson and test. No paid upgrades." },
+  { icon: LockOpen, title: "Nothing is locked", body: "Open any lesson or test, in any order you like." },
+  { icon: MessageSquareText, title: "Every answer explained", body: "Each test question comes with a written explanation." },
+  { icon: Compass, title: "Progress, not points", body: "See lessons, results and skill mastery. No streaks to keep." },
+];
+
+function SectionHead({ icon: Icon, title, sub }: { icon: typeof Gift; title: string; sub?: string }) {
+  return (
+    <div className="hp-section-head">
+      <span className="hp-badge" aria-hidden="true"><Icon size={22} strokeWidth={2} /></span>
+      <h2 className="hp-h2">{title}</h2>
+      {sub ? <p className="hp-sub">{sub}</p> : null}
+    </div>
+  );
+}
+
 export default function HomePage() {
   useEffect(() => {
     trackEvent("home_viewed");
   }, []);
 
+  const examsWithLevel = CAMBRIDGE_EXAMS.filter((exam) => exam.campathLevels.length > 0);
+
   return (
-    <main>
+    <main className="hp-home">
       {/* ---------------------------------------------------------- Hero */}
-      <section className="home-hero">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="max-w-3xl">
-            <h1 className="text-display-xl mb-5">
-              A clearer path from your current English to your next level.
-            </h1>
-            <p className="text-body-l text-ink-soft mb-8">
-              Six stops from A1 to C1. Lessons in six skills at every stop, honest tests
-              between them, and a record of how far you have come — without points or streaks.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/level-test">
-                <Button variant="primary" size="lg">Find my level</Button>
-              </Link>
-              <Link href="/learn">
-                <Button variant="secondary" size="lg">Browse levels</Button>
-              </Link>
-            </div>
-          </div>
-          <div className="home-route">
-            <RouteMap />
-          </div>
-          <p className="text-small text-ink-soft">
-            Free without an account. <Link href="/login" className="underline">Sign in</Link> to keep your progress on every device.
+      <section className="hp-hero">
+        <div className="max-w-5xl mx-auto px-6 text-center">
+          <h1 className="hp-hero-title">
+            English, one level <span className="whitespace-nowrap">at a time.</span>
+          </h1>
+          <p className="hp-hero-lead">
+            Find your level, learn six skills at every stop from A1 to C1, and see honestly how far
+            you have come.
           </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link href="/level-test" className="btn btn-primary btn-lg">
+              Find my level <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+            </Link>
+            <Link href="/learn" className="btn btn-secondary btn-lg">Browse levels</Link>
+          </div>
+        </div>
+        <div className="hp-route-band">
+          <div className="max-w-5xl mx-auto px-6">
+            <RouteMap />
+            <p className="text-small text-ink-soft text-center mt-6">
+              Free without an account. <Link href="/login" className="underline underline-offset-2">Sign in</Link> to keep
+              your progress on every device.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* ------------------------------------------------------- Pillars */}
-      <section className="max-w-5xl mx-auto px-6 py-16">
-        <div className="grid gap-4 product-pillar-grid">
-          {PRODUCT_PILLARS.map((pillar) => (
-            <Card key={pillar.eyebrow} className="flex flex-col">
-              <p className="card-eyebrow mb-3">{pillar.eyebrow}</p>
-              <h2 className="text-h3 mb-3">{pillar.title}</h2>
-              <p className="text-small text-ink-soft mb-6">{pillar.body}</p>
-              <Link href={pillar.href} className="mt-auto">
-                <Button variant="tertiary">{pillar.action}</Button>
-              </Link>
-            </Card>
-          ))}
+      {/* ------------------------------------------------- Choose a path */}
+      <section className="max-w-6xl mx-auto px-6 hp-section">
+        <SectionHead icon={Sparkles} title="Where do you want to start?" />
+        <div className="hp-path-grid">
+          <div className="hp-path hp-path-pink">
+            <h3 className="hp-path-title">I&apos;m learning English</h3>
+            <p className="hp-path-body">Pick your level, or take the Placement Test if you are not sure.</p>
+            <div className="hp-pill-grid">
+              {TEST_LEVELS.filter((level) => level.cefr !== null).map((level) => (
+                <Link key={level.slug} href={`/tests/${level.slug}`} className="hp-pill">
+                  {level.shortLabel}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="hp-path hp-path-blue">
+            <h3 className="hp-path-title">I&apos;m preparing for an exam</h3>
+            <p className="hp-path-body">See what each Cambridge exam tests and which level gets you there.</p>
+            <div className="hp-pill-stack">
+              {examsWithLevel.map((exam) => (
+                <Link key={exam.slug} href={`/exams/${exam.slug}`} className="hp-pill">
+                  {exam.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+          <div className="hp-path hp-path-peach">
+            <h3 className="hp-path-title">I teach English</h3>
+            <p className="hp-path-body">Create a class, share a code and follow every student&apos;s progress.</p>
+            <div className="hp-pill-stack mt-auto">
+              <Link href="/login" className="hp-pill">Create a teacher account</Link>
+              <Link href="/my-classes" className="hp-pill">I have a class code</Link>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* -------------------------------------------------------- Skills */}
-      <section className="home-levels">
-        <div className="max-w-5xl mx-auto px-6 py-16">
-          <div className="flex flex-wrap items-end justify-between gap-5 mb-8">
-            <div>
-              <h2 className="text-h1 mb-2">Six skills at every level.</h2>
-              <p className="text-small text-ink-soft max-w-xl">
-                Each level has a lesson for every skill, then a Mixed Test and a Progress Check.
-              </p>
-            </div>
-            <Link href="/learn">
-              <Button variant="secondary">Explore the curriculum</Button>
+      <section className="max-w-6xl mx-auto px-6 hp-section">
+        <SectionHead
+          icon={LayoutGrid}
+          title="Six skills at every level"
+          sub="Each level has lessons for every skill, then a Mixed Test and a Progress Check."
+        />
+        <div className="hp-skill-grid">
+          {LESSON_SKILLS.map((skill) => (
+            <Link
+              key={skill}
+              href="/learn"
+              className="hp-skill-card"
+              style={{ ["--skill" as string]: SKILL_COLOR[skill] }}
+            >
+              <span className="skill-icon-wrap"><SkillIcon skill={skill} size={20} /></span>
+              <h3 className="hp-card-title">{SKILL_LABEL[skill]}</h3>
+              <p className="text-small text-ink-soft">{SKILL_BLURB[skill]}</p>
+              <ArrowRight size={18} className="hp-card-arrow" aria-hidden="true" />
             </Link>
-          </div>
-          <div className="home-skill-grid">
-            {LESSON_SKILLS.map((skill) => (
-              <div key={skill} className="home-skill" style={{ ["--skill" as string]: SKILL_COLOR[skill] }}>
-                <span className="skill-icon-wrap"><SkillIcon skill={skill} size={20} /></span>
-                <div>
-                  <p className="text-h3" style={{ color: SKILL_COLOR[skill] }}>{SKILL_LABEL[skill]}</p>
-                  <p className="text-small text-ink-soft">{SKILL_BLURB[skill]}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
 
       {/* ----------------------------------------------------- Placement */}
-      <section className="max-w-5xl mx-auto px-6 py-16">
-        <div className="grid gap-8 placement-summary">
+      <section className="hp-band hp-band-mint">
+        <div className="max-w-5xl mx-auto px-6 home-teacher-grid">
           <div>
-            <h2 className="text-h1 mb-3">One starting point, six measured skills.</h2>
-            <p className="text-body text-ink-soft mb-6">
-              About 15 minutes, no account required. Your result shapes My Journey and
-              Practice straight away — and follows you to other devices once you sign in.
+            <h2 className="hp-h2 hp-left mb-4">Not sure of your level?</h2>
+            <p className="text-body-l text-ink-soft mb-6">
+              The Placement Test takes about 15 minutes and needs no account. It measures six
+              skills and recommends where to start.
             </p>
-            <Link href="/level-test">
-              <Button variant="primary">Find my level</Button>
-            </Link>
+            <Link href="/level-test" className="btn btn-primary btn-lg">Take the Placement Test</Link>
           </div>
-          <Card>
-            <p className="text-h3 mb-4">What the Placement Test measures</p>
+          <div className="home-preview">
+            <p className="hp-card-title mb-4">What it measures</p>
             <div className="flex flex-wrap gap-2 mb-5">
               {PLACEMENT_SKILLS.map((skill) => <SkillBadge key={skill} skill={skill} />)}
             </div>
             <p className="text-small text-ink-soft">
-              Listening uses recorded audio with a two-play limit. Results show mastery by
-              skill, correct answers, explanations and review transcripts.
+              Listening uses recorded audio you can play twice. Your result shows mastery by skill,
+              the correct answers and an explanation for each.
             </p>
-          </Card>
+          </div>
         </div>
       </section>
 
       {/* ------------------------------------------------------ Progress */}
-      <section className="max-w-5xl mx-auto px-6 py-16 home-teacher-grid">
+      <section className="max-w-5xl mx-auto px-6 hp-section home-teacher-grid">
         <JourneyPreview />
         <div>
-          <h2 className="text-h1 mb-3">Know what comes next.</h2>
-          <p className="text-body text-ink-soft mb-6">
-            My Journey brings your lessons, test results and skill mastery together and
-            points to the next step. Nothing is locked: open any lesson, any time.
+          <h2 className="hp-h2 hp-left mb-4">Know what comes next.</h2>
+          <p className="text-body-l text-ink-soft mb-6">
+            My Journey brings your lessons, test results and skill mastery together and points to the
+            next step.
           </p>
-          <Link href="/my-journey">
-            <Button variant="secondary">Open My Journey</Button>
-          </Link>
+          <Link href="/my-journey" className="btn btn-secondary btn-lg">Open My Journey</Link>
+        </div>
+      </section>
+
+      {/* ----------------------------------------------------------- Why */}
+      <section className="hp-band hp-band-lilac">
+        <div className="max-w-6xl mx-auto px-6">
+          <SectionHead icon={BookMarked} title="Why learn with CamPath?" />
+          <ul className="hp-why-grid">
+            {WHY.map(({ icon: Icon, title, body: text }) => (
+              <li key={title} className="hp-why">
+                <span className="hp-badge hp-badge-sm" aria-hidden="true"><Icon size={20} /></span>
+                <h3 className="hp-card-title">{title}</h3>
+                <p className="text-small text-ink-soft">{text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       {/* ------------------------------------------------------ Teachers */}
-      <section className="home-levels">
-        <div className="max-w-5xl mx-auto px-6 py-16 home-teacher-grid">
-          <div>
-            <h2 className="text-h1 mb-3">For teachers: your whole class at a glance.</h2>
-            <p className="text-body text-ink-soft mb-4">
-              Create a class and share its join code. Students keep learning in CamPath;
-              you see each one&apos;s level, completed lessons and skill mastery, set
-              lessons or tests as assignments, and watch them get done.
-            </p>
-            <p className="text-small text-ink-soft mb-6">
-              Students choose to join with the code, and can leave at any time.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/login">
-                <Button variant="primary">Create a teacher account</Button>
-              </Link>
-              <Link href="/my-classes">
-                <Button variant="secondary">I have a class code</Button>
-              </Link>
-            </div>
+      <section className="max-w-5xl mx-auto px-6 hp-section home-teacher-grid">
+        <div>
+          <span className="hp-badge mb-5" aria-hidden="true"><Users size={22} /></span>
+          <h2 className="hp-h2 hp-left mb-4">Your whole class at a glance.</h2>
+          <p className="text-body-l text-ink-soft mb-4">
+            Share a join code. Students keep learning in CamPath while you see each one&apos;s level,
+            lessons and skill mastery, set assignments and watch them get done.
+          </p>
+          <p className="text-small text-ink-soft mb-6">Students join with the code and can leave at any time.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/login" className="btn btn-primary btn-lg">Create a teacher account</Link>
+            <Link href="/my-classes" className="btn btn-secondary btn-lg">I have a class code</Link>
           </div>
-          <ClassPreview />
         </div>
+        <ClassPreview />
       </section>
 
       {/* --------------------------------------------------------- Close */}
-      <section className="max-w-3xl mx-auto px-6 py-16 text-center">
-        <h2 className="text-h1 mb-4">Study with direction, not pressure.</h2>
-        <p className="text-body text-ink-soft mb-8">
-          Learn a concept, practise one skill, test your understanding, and use
-          your progress to choose the next step.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/learn"><Button variant="primary">Start learning</Button></Link>
-          <Link href="/tests"><Button variant="secondary">View tests</Button></Link>
+      <section className="hp-close">
+        <div className="max-w-3xl mx-auto px-6 text-center">
+          <h2 className="hp-close-title">Ready to find your level?</h2>
+          <p className="hp-hero-lead">It takes about 15 minutes, and it&apos;s free.</p>
+          <Link href="/level-test" className="btn btn-primary btn-lg">
+            Find my level <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </main>
