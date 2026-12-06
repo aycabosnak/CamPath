@@ -1,26 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CAMBRIDGE_EXAMS, EXAMS_LAST_CHECKED, getExamBySlug } from "@/constants/cambridgeExams";
+import { CAMBRIDGE_EXAMS, getExamBySlug, localizeExam } from "@/constants/cambridgeExams";
+import { getLang, getT } from "@/lib/i18n/server";
 import { getTestLevelBySlug } from "@/constants/testLevels";
 import { Button } from "@/components/ui/Button";
 
-export function generateStaticParams() {
-  return CAMBRIDGE_EXAMS.map((exam) => ({ examLevel: exam.slug }));
-}
+// Rendered per request: the text follows the visitor's language cookie.
+export const dynamic = "force-dynamic";
 
 export function generateMetadata({ params }: { params: { examLevel: string } }): Metadata {
+  const E = getT().exams;
   const exam = getExamBySlug(params.examLevel);
-  if (!exam) return { title: "Exam not found — CamPath" };
+  if (!exam) return { title: E.notFound };
   return {
     title: `${exam.name} (${exam.formerName}) — CamPath`,
-    description: `${exam.name} at a glance: papers, timings and the CamPath level that prepares you for it.`,
+    description: E.detailDesc(exam.name),
   };
 }
 
 export default function ExamDetailPage({ params }: { params: { examLevel: string } }) {
   const exam = getExamBySlug(params.examLevel);
   if (!exam) notFound();
+  const t = getT();
+  const E = t.exams;
+  const text = localizeExam(exam, getLang());
+  const name = (l: { slug: string; shortLabel: string; title: string }) => `${l.shortLabel} ${t.levelNames[l.slug] ?? l.title}`;
 
   const levels = exam.campathLevels
     .map((slug) => getTestLevelBySlug(slug))
@@ -31,55 +36,55 @@ export default function ExamDetailPage({ params }: { params: { examLevel: string
 
   return (
     <main className="max-w-4xl mx-auto px-6 py-16">
-      <nav aria-label="Breadcrumb" className="text-small text-ink-soft mb-6">
-        <Link href="/exams" className="underline underline-offset-2">Cambridge exams</Link>
+      <nav aria-label={E.crumb} className="text-small text-ink-soft mb-6">
+        <Link href="/exams" className="underline underline-offset-2">{E.crumb}</Link>
         <span aria-hidden="true"> / </span>
         <span>{exam.name}</span>
       </nav>
 
       <header className="info-head">
         <h1 className="text-display-l mb-2">{exam.name}</h1>
-        <p className="text-small text-ink-soft mb-4">Formerly {exam.formerName}</p>
-        <p className="text-body-l text-ink-soft">{exam.summary}</p>
+        <p className="text-small text-ink-soft mb-4">{E.formerly(exam.formerName)}</p>
+        <p className="text-body-l text-ink-soft">{text.summary}</p>
       </header>
 
       <dl className="exam-facts">
         <div>
-          <dt>CEFR level</dt>
+          <dt>{E.cefr}</dt>
           <dd>{exam.cefr}</dd>
         </div>
         <div>
-          <dt>Cambridge English Scale</dt>
+          <dt>{E.scale}</dt>
           <dd>{exam.scale}</dd>
         </div>
         <div>
-          <dt>Length</dt>
-          <dd>{exam.length}</dd>
+          <dt>{E.length}</dt>
+          <dd>{text.length}</dd>
         </div>
       </dl>
 
       <div className="prose-page">
         <section className="info-section">
-          <h2 className="text-h2">What it shows you can do</h2>
+          <h2 className="text-h2">{E.canDo}</h2>
           <ul>
-            {exam.canDo.map((item) => (
+            {text.canDo.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </section>
 
         <section className="info-section">
-          <h2 className="text-h2">The papers</h2>
+          <h2 className="text-h2">{E.papers}</h2>
           <table className="data-table">
             <thead>
               <tr>
-                <th scope="col">Paper</th>
-                <th scope="col">Time</th>
-                <th scope="col">What is in it</th>
+                <th scope="col">{E.paper}</th>
+                <th scope="col">{E.time}</th>
+                <th scope="col">{E.inIt}</th>
               </tr>
             </thead>
             <tbody>
-              {exam.papers.map((paper) => (
+              {text.papers.map((paper) => (
                 <tr key={paper.name}>
                   <td>{paper.name}</td>
                   <td>{paper.time}</td>
@@ -88,58 +93,52 @@ export default function ExamDetailPage({ params }: { params: { examLevel: string
               ))}
             </tbody>
           </table>
-          {exam.notice ? <p className="info-note">{exam.notice}</p> : null}
+          {text.notice ? <p className="info-note">{text.notice}</p> : null}
         </section>
 
         <section className="info-section">
-          <h2 className="text-h2">Preparing on CamPath</h2>
+          <h2 className="text-h2">{E.preparing}</h2>
           {levels.length > 0 ? (
             <>
               <p>
                 {levels.length === 1
-                  ? `${levels[0].title} covers the grammar, vocabulary and skills ${exam.name} expects.`
-                  : `${levels[0].title} covers what ${exam.name} expects. ${levels
-                      .slice(1)
-                      .map((l) => l.title)
-                      .join(", ")} ${exam.cefr === "B1" ? "takes you beyond it toward B2" : "fills the gap from the level below"}.`}{" "}
-                Finish the lessons, then use the Mixed Test and Progress Check to see whether you are
-                ready.
+                  ? E.oneLevel(name(levels[0]), exam.name)
+                  : E.manyLevels(name(levels[0]), exam.name, levels.slice(1).map(name).join(", "), exam.cefr === "B1")}{" "}
+                {E.finish}
               </p>
               <div className="flex flex-wrap gap-3 mt-2">
                 {levels.map((level, i) => (
                   <Link key={level.slug} href={`/tests/${level.slug}`}>
-                    <Button variant={i === 0 ? "primary" : "secondary"}>Open {level.title}</Button>
+                    <Button variant={i === 0 ? "primary" : "secondary"}>{E.open(name(level))}</Button>
                   </Link>
                 ))}
               </div>
             </>
           ) : (
             <p>
-              CamPath does not have a C2 level yet. <Link href="/tests/c1-advanced">C1 Advanced</Link>{" "}
-              is the closest preparation for now.
+              {E.noC2Text} <Link href="/tests/c1-advanced">C1 {t.levelNames["c1-advanced"]}</Link> {E.closest}
             </p>
           )}
         </section>
 
         <p className="text-small text-ink-soft">
-          Summarised from the official{" "}
+          {E.summarised}{" "}
           <a href={exam.officialUrl} target="_blank" rel="noreferrer">
-            {exam.name} exam format page
+            {E.formatPage(exam.name)}
           </a>
-          , last checked in {EXAMS_LAST_CHECKED}. Confirm details with Cambridge or your exam centre
-          before booking.
+          {E.checked(E.lastChecked)}
         </p>
       </div>
 
-      <nav aria-label="Other exams" className="flex flex-wrap justify-between gap-4 mt-12 pt-6 border-t border-line text-small">
+      <nav aria-label={E.otherAria} className="flex flex-wrap justify-between gap-4 mt-12 pt-6 border-t border-line text-small">
         {prev ? (
           <Link href={`/exams/${prev.slug}`} className="underline underline-offset-2">
-            Easier: {prev.name}
+            {E.easier(prev.name)}
           </Link>
         ) : <span />}
         {next ? (
           <Link href={`/exams/${next.slug}`} className="underline underline-offset-2">
-            Harder: {next.name}
+            {E.harder(next.name)}
           </Link>
         ) : null}
       </nav>

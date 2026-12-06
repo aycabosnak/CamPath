@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, InfoSection, ContactLine } from "@/components/content/InfoPage";
+import { getLang } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Terms of use — CamPath",
-  description: "The rules for using CamPath.",
-};
+export function generateMetadata(): Metadata {
+  return getLang() === "tr"
+    ? { title: "Kullanım şartları — CamPath", description: "CamPath'i kullanma kuralları." }
+    : { title: "Terms of use — CamPath", description: "The rules for using CamPath." };
+}
 
-const SECTIONS = [
+const SECTIONS_EN = [
   { id: "service", label: "The service" },
   { id: "accounts", label: "Your account" },
   { id: "use", label: "Fair use" },
@@ -18,13 +20,108 @@ const SECTIONS = [
   { id: "changes", label: "Changes and contact" },
 ];
 
+const SECTIONS_TR = [
+  { id: "service", label: "Hizmet" },
+  { id: "accounts", label: "Hesabın" },
+  { id: "use", label: "Adil kullanım" },
+  { id: "teachers", label: "Öğretmenler" },
+  { id: "content", label: "İçerik ve kod" },
+  { id: "exams", label: "Sınavlar ve sonuçlar" },
+  { id: "availability", label: "Erişilebilirlik" },
+  { id: "changes", label: "Değişiklikler ve iletişim" },
+];
+
 export default function TermsPage() {
+  return getLang() === "tr" ? <TermsTr /> : <TermsEn />;
+}
+
+function TermsTr() {
+  return (
+    <InfoPage
+      title="Kullanım şartları"
+      intro="CamPath'i kullanarak bu şartları kabul etmiş olursun. Kısalar ve okunmak için yazıldılar."
+      updated="5 Aralık 2026"
+      sections={SECTIONS_TR}
+    >
+      <InfoSection id="service" title="Hizmet">
+        <p>
+          CamPath; dersler, alıştırmalar, testler ve sınıf araçları sunan ücretsiz bir İngilizce
+          öğrenme sitesidir. Bağımsız bir projedir; Cambridge University Press &amp; Assessment ile
+          bağlantılı değildir ve onun tarafından desteklenmez.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="accounts" title="Hesabın">
+        <ul>
+          <li>Çalışmak için hesap gerekmez. İlerlemeni eşitlemek ya da sınıfları kullanmak için gerekir.</li>
+          <li>Gerçek bir e-posta adresi ver, şifreni kimseyle paylaşma ve hesabını başkasına kullandırma.</li>
+          <li>Hesabında olanlardan sen sorumlusun.</li>
+          <li>16 yaşından küçüksen hesap açmadan önce anne-babana, velin ya da öğretmenine danış.</li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection id="use" title="Adil kullanım">
+        <p>Lütfen şunları yapma:</p>
+        <ul>
+          <li>başkalarının hesaplarına ya da verilerine erişmeye çalışmak;</li>
+          <li>hizmeti bozmak, örneğin otomatik isteklerle ya da saldırılarla;</li>
+          <li>sınıf adlarını ya da ödevleri kırıcı veya yasa dışı içerik paylaşmak için kullanmak.</li>
+        </ul>
+        <p>Bu kurallara uymayan hesaplar askıya alınabilir ya da silinebilir.</p>
+      </InfoSection>
+
+      <InfoSection id="teachers" title="Öğretmenler">
+        <p>
+          Sınıf açan öğretmenler, <Link href="/privacy#classes">gizlilik metninde</Link> anlatıldığı
+          gibi sınıfa katılan öğrencilerin ilerlemesini görebilir. Bu bilgileri sadece o öğrencilerin
+          öğrenmesine destek olmak için kullan ve okulunun öğrenci verileriyle ilgili kurallarına uy.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="content" title="İçerik ve kod">
+        <p>
+          CamPath&apos;in kaynak kodu MIT lisansıyla{" "}
+          <a href="https://github.com/aycabosnak/CamPath" target="_blank" rel="noreferrer">GitHub</a>
+          &apos;da yayımlanıyor. Dersleri ve testleri kendi çalışman için ve kendi sınıflarınla
+          kullanabilirsin.
+        </p>
+        <p>
+          &ldquo;Cambridge&rdquo; ve sınav adları sahiplerinin ticari markalarıdır; burada sadece
+          sınavları tanıtmak için kullanılır.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="exams" title="Sınavlar ve sonuçlar">
+        <p>
+          CamPath testleri Cambridge sınavlarının tarzında alıştırmalardır. Resmi sınav değildirler
+          ve bir CamPath sonucu herhangi bir sınavdaki sonucunu tahmin etmez ya da garanti etmez.
+          Kayıt olmadan önce sınav bilgilerini Cambridge&apos;e ya da sınav merkezine sor.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="availability" title="Erişilebilirlik">
+        <p>
+          CamPath olduğu gibi, herhangi bir garanti olmadan sunulur. Siteyi çalışır ve ilerlemeni
+          güvende tutmaya çalışıyoruz ama her zaman erişilebilir ya da hatasız olacağına söz
+          veremeyiz. Sadece tarayıcında kayıtlı ilerleme, tarayıcı verileri silinirse kaybolabilir.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="changes" title="Değişiklikler ve iletişim">
+        <p>Bu şartlar değişirse bu sayfa güncellenir ve üstteki tarih değişir.</p>
+        <ContactLine />
+      </InfoSection>
+    </InfoPage>
+  );
+}
+
+function TermsEn() {
   return (
     <InfoPage
       title="Terms of use"
       intro="By using CamPath you agree to these terms. They are short, and written to be read."
       updated="5 December 2026"
-      sections={SECTIONS}
+      sections={SECTIONS_EN}
     >
       <InfoSection id="service" title="The service">
         <p>

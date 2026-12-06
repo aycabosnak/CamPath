@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, InfoSection, ContactLine } from "@/components/content/InfoPage";
+import { getLang } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Privacy notice — CamPath",
-  description: "What CamPath stores, where, who can see it, and how to remove it.",
-};
+export function generateMetadata(): Metadata {
+  return getLang() === "tr"
+    ? { title: "Gizlilik metni — CamPath", description: "CamPath neleri, nerede saklıyor, kimler görebiliyor ve nasıl silinir." }
+    : { title: "Privacy notice — CamPath", description: "What CamPath stores, where, who can see it, and how to remove it." };
+}
 
-const SECTIONS = [
+const SECTIONS_EN = [
   { id: "summary", label: "In short" },
   { id: "browser", label: "Without an account" },
   { id: "account", label: "With an account" },
@@ -18,13 +20,162 @@ const SECTIONS = [
   { id: "changes", label: "Changes and contact" },
 ];
 
+const SECTIONS_TR = [
+  { id: "summary", label: "Kısaca" },
+  { id: "browser", label: "Hesap olmadan" },
+  { id: "account", label: "Hesapla" },
+  { id: "classes", label: "Sınıflar ve öğretmenler" },
+  { id: "speech", label: "Dinleme ve konuşma" },
+  { id: "not-collected", label: "Yapmadıklarımız" },
+  { id: "retention", label: "Verileri saklama ve silme" },
+  { id: "changes", label: "Değişiklikler ve iletişim" },
+];
+
 export default function PrivacyPage() {
+  return getLang() === "tr" ? <PrivacyTr /> : <PrivacyEn />;
+}
+
+function PrivacyTr() {
+  return (
+    <InfoPage
+      title="Gizlilik metni"
+      intro="CamPath sadece ilerlemeni kaydetmek için gerekenleri toplar. Bu sayfada hepsi yazıyor."
+      updated="6 Aralık 2026"
+      sections={SECTIONS_TR}
+    >
+      <InfoSection id="summary" title="Kısaca">
+        <ul>
+          <li>CamPath&apos;i hesap açmadan kullanabilirsin. O zaman her şey tarayıcında kalır.</li>
+          <li>Hesap açarsan CamPath adını, e-posta adresini ve öğrenme ilerlemeni saklar.</li>
+          <li>Reklam, takip çerezi ya da üçüncü taraf analiz aracı yok.</li>
+          <li>CamPath sesini hiçbir zaman kaydetmez ya da saklamaz.</li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection id="browser" title="Hesap olmadan">
+        <p>
+          CamPath ilerlemeni bu cihazdaki tarayıcının yerel depolama alanına (local storage) kaydeder.
+          Bitirdiğin dersler, test ve bitirme testi sonuçları, seviye testi sonucun, becerilerin,
+          çalıştığın günler ve alıştırma süren buna dahil.
+        </p>
+        <p>
+          Aynı yerde kullandığın özelliklerin kısa bir kaydı da tutulur (örneğin &ldquo;bir derse
+          başladı&rdquo;). Bu kayıt tarayıcında kalır; CamPath&apos;e ya da başka birine gönderilmez.
+        </p>
+        <p>
+          Giriş yapmadığın sürece yerel depolamadaki hiçbir şey cihazından çıkmaz. Tarayıcı
+          verilerini silersen bunlar da silinir.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="account" title="Hesapla">
+        <p>Hesap açtığında CamPath şunları saklar:</p>
+        <table className="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Veri</th>
+              <th scope="col">Neden</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ad ve e-posta adresi</td>
+              <td>Giriş yapabilmen ve katıldığın sınıfların öğretmenlerine adının gösterilmesi için.</td>
+            </tr>
+            <tr>
+              <td>Şifre</td>
+              <td>Sadece tek yönlü şifrelenmiş (hash) olarak saklanır. CamPath dahil kimse okuyamaz.</td>
+            </tr>
+            <tr>
+              <td>Hesap türü</td>
+              <td>Öğrenci ya da öğretmen; doğru sayfaları göstermek için.</td>
+            </tr>
+            <tr>
+              <td>Öğrenme ilerlemesi</td>
+              <td>Yukarıdaki ilerlemenin aynısı; giriş yaptığın her cihazda kullanabilmen için.</td>
+            </tr>
+            <tr>
+              <td>Sınıflar</td>
+              <td>Oluşturduğun ya da katıldığın sınıflar ve onlarda verilen ödevler.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Giriş yaptığın sürece tarayıcın, her sayfada tekrar giriş yapmaman için yerel depolamada
+          bir giriş anahtarı (token) tutar. Çıkış yapınca silinir.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="classes" title="Sınıflar ve öğretmenler">
+        <p>
+          Bir sınıfa katılırsan o sınıfın öğretmeni adını, e-posta adresini, seviye testi sonucunu,
+          bitirdiğin dersleri, test sonuçlarını, becerilerini ve en son ne zaman çalıştığını
+          görebilir. Öğretmenler sadece kendi sınıflarındaki öğrencileri görür. Sınıftan ayrıldığında
+          öğretmen artık ilerlemeni göremez.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="speech" title="Dinleme ve konuşma">
+        <p>Dinleme dersleri kayıtlı ses çalar ya da cihazının yerleşik metin okuma özelliğini kullanır.</p>
+        <p>
+          Konuşma alıştırması tarayıcının konuşma tanıma özelliğini kullanır. Tarayıcın
+          söylediklerini yazıya çevirir, CamPath de bu yazıyı ekrandaki cümleyle karşılaştırır.
+          CamPath sesini ya da bu yazıyı almaz, kaydetmez, saklamaz.
+        </p>
+        <p className="info-note">
+          Google Chrome dahil bazı tarayıcılar, sesi yazıya çevirmek için kendi çevrim içi konuşma
+          hizmetlerine gönderir. Bu işlem bu metne değil, tarayıcı sağlayıcının gizlilik politikasına
+          tabidir. Kullanmak istemezsen konuşma alıştırmalarını atla; CamPath&apos;in geri kalan her
+          bölümü onlarsız çalışır.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="not-collected" title="Yapmadıklarımız">
+        <ul>
+          <li>Verilerini satmayız ve paylaşmayız.</li>
+          <li>Reklam göstermeyiz; reklam ya da takip çerezi kullanmayız.</li>
+          <li>Üçüncü taraf analiz araçları kullanmayız. Yazı tipleri CamPath&apos;in kendisinden gelir.</li>
+          <li>Yaşını, adresini, telefon numaranı ya da ödeme bilgilerini sormayız.</li>
+        </ul>
+      </InfoSection>
+
+      <InfoSection id="retention" title="Verileri saklama ve silme">
+        <p>
+          Hesap verileri hesabın var olduğu sürece saklanır. <Link href="/account">Hesabım</Link>{" "}
+          sayfasında şunları yapabilirsin:
+        </p>
+        <ul>
+          <li>adını ya da şifreni değiştirmek;</li>
+          <li>hesabında saklanan her şeyin bir kopyasını JSON dosyası olarak indirmek;</li>
+          <li>
+            hesabını silmek. Bu işlem ilerlemeni, sınıf üyeliklerini ve öğrettiğin sınıfları
+            ödevleriyle birlikte kalıcı olarak siler.
+          </li>
+        </ul>
+        <p>
+          Tarayıcında kayıtlı ilerlemeyi aynı sayfadan indirebilir ya da silebilirsin. Tarayıcı
+          ayarlarından bu sitenin verilerini silmek de aynı işi görür.
+        </p>
+      </InfoSection>
+
+      <InfoSection id="changes" title="Değişiklikler ve iletişim">
+        <p>
+          CamPath yeni bir şey toplamaya başlarsa önce bu sayfa güncellenir ve üstteki tarih değişir.
+          Ayrıca <Link href="/terms">kullanım şartlarına</Link> da bakabilirsin.
+        </p>
+        <ContactLine />
+      </InfoSection>
+    </InfoPage>
+  );
+}
+
+function PrivacyEn() {
   return (
     <InfoPage
       title="Privacy notice"
       intro="CamPath collects only what it needs to save your progress. This page lists all of it."
       updated="6 December 2026"
-      sections={SECTIONS}
+      sections={SECTIONS_EN}
     >
       <InfoSection id="summary" title="In short">
         <ul>

@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InfoPage, ContactLine } from "@/components/content/InfoPage";
+import { getLang } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Frequently asked questions — CamPath",
-  description: "Accounts, progress, levels, tests, speaking practice and classes on CamPath.",
-};
+export function generateMetadata(): Metadata {
+  return getLang() === "tr"
+    ? { title: "Sık sorulan sorular — CamPath", description: "CamPath'te hesaplar, ilerleme, seviyeler, testler, konuşma alıştırması ve sınıflar." }
+    : { title: "Frequently asked questions — CamPath", description: "Accounts, progress, levels, tests, speaking practice and classes on CamPath." };
+}
 
 interface Faq {
   q: string;
   a: React.ReactNode;
 }
 
-const GROUPS: { title: string; items: Faq[] }[] = [
+const GROUPS_EN: { title: string; items: Faq[] }[] = [
   {
     title: "Getting started",
     items: [
@@ -187,13 +189,193 @@ const GROUPS: { title: string; items: Faq[] }[] = [
   },
 ];
 
+const GROUPS_TR: { title: string; items: Faq[] }[] = [
+  {
+    title: "Başlarken",
+    items: [
+      {
+        q: "CamPath ücretsiz mi?",
+        a: <p>Evet. Bütün seviyeler, dersler, alıştırmalar ve testler ücretsiz. Ücretli bir paket yok.</p>,
+      },
+      {
+        q: "Hesap açmam gerekiyor mu?",
+        a: (
+          <p>
+            Hayır. Giriş yapmadan çalışabilirsin, ilerlemen bu tarayıcıda kaydedilir. İlerlemeni
+            başka cihazlarda da kullanmak ya da öğretmeninin sınıfına katılmak istersen hesap aç.
+          </p>
+        ),
+      },
+      {
+        q: "Nereden başlamalıyım?",
+        a: (
+          <p>
+            <Link href="/level-test">Seviye testini</Link> çöz. Yaklaşık 15 dakika sürer, altı
+            beceriye bakar ve sana bir seviye önerir. Seviyeni zaten biliyorsan doğrudan{" "}
+            <Link href="/learn">Seviyeler</Link> sayfasına git.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    title: "Seviyeler ve testler",
+    items: [
+      {
+        q: "A1, B2 gibi seviyeler ne anlama geliyor?",
+        a: (
+          <p>
+            Bunlar Avrupa Dilleri Ortak Çerçeve Programı&apos;nın (CEFR) seviyeleri. Cambridge
+            sınavları da bu uluslararası ölçeği kullanır. A1 yeni başlayan, C1 ise İngilizce okuyup
+            çalışabilen ileri düzey bir kullanıcıdır.
+          </p>
+        ),
+      },
+      {
+        q: "B1+ nedir?",
+        a: (
+          <p>
+            B1+ resmi bir CEFR seviyesi değil. B2&apos;ye geçmeden önce dilbilgisini ve kelimeleri
+            pekiştirmek için B1 ile B2 arasında bir köprü.
+          </p>
+        ),
+      },
+      {
+        q: "Neden C2 seviyesi yok?",
+        a: <p>C2 içerikleri henüz hazır değil. Yol haritasında nereye geleceğini görebilmen için gösteriliyor.</p>,
+      },
+      {
+        q: "Deneme testi ile bitirme testi arasındaki fark ne?",
+        a: (
+          <p>
+            Deneme testi, seviyenin bütün becerilerinden bir provadır; istediğin kadar çözebilirsin.
+            Bitirme testi seviyenin çıkış testidir. Bitirdiğinde Yolculuğum&apos;da seviye
+            tamamlandı olarak görünür ve becerilerin güncellenir.
+          </p>
+        ),
+      },
+      {
+        q: "CamPath bana Cambridge sınav sonucumu söyler mi?",
+        a: (
+          <p>
+            Hayır. CamPath testleri Cambridge sınavlarının tarzında yazıldı ama resmi sınav değil,
+            puanları da Cambridge ölçeğindeki puanlar değil. Hangi seviyede sağlam olduğunu ve neye
+            çalışman gerektiğini gösterir. Hangi sınavın hangi seviyeye denk geldiğini{" "}
+            <Link href="/exams">Cambridge sınavları</Link> sayfasında görebilirsin.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    title: "İlerleme ve hesaplar",
+    items: [
+      {
+        q: "İlerlemem nerede kaydediliyor?",
+        a: (
+          <p>
+            Her zaman bu tarayıcıda. Giriş yaptığında CamPath hesabına da kaydedilir ve diğer
+            cihazlarındaki ilerlemeyle birleştirilir.
+          </p>
+        ),
+      },
+      {
+        q: "Hesap açmadan önce çalıştım. O ilerleme kaybolur mu?",
+        a: <p>Hayır. İlk giriş yaptığında bu tarayıcıdaki ilerlemen hesabına eklenir.</p>,
+      },
+      {
+        q: "Hesabımı nasıl silerim ya da verilerimi nasıl indiririm?",
+        a: (
+          <p>
+            <Link href="/account">Hesabım</Link> sayfasını aç. Orada hesabındaki her şeyi
+            indirebilir, şifreni değiştirebilir ya da hesabını kalıcı olarak silebilirsin.
+          </p>
+        ),
+      },
+      {
+        q: "Tarayıcı verilerimi silersem ne olur?",
+        a: (
+          <p>
+            Hesabın yoksa ilerlemen de silinir. Hesabın varsa tekrar giriş yaptığında ilerlemen geri
+            gelir.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    title: "Dinleme ve konuşma",
+    items: [
+      {
+        q: "Konuşma alıştırması hangi tarayıcılarda çalışıyor?",
+        a: (
+          <p>
+            Konuşma alıştırması tarayıcının konuşma tanıma özelliğini kullanır; Chrome, Edge ve
+            Safari&apos;de çalışır. Firefox henüz desteklemiyor. Dinleme dersleri her yerde çalışır.
+          </p>
+        ),
+      },
+      {
+        q: "Sesim kaydediliyor mu?",
+        a: (
+          <p>
+            CamPath sesini kaydetmez ve saklamaz. Tarayıcın söylediklerini yazıya çevirir, CamPath
+            de bu yazıyı cümleyle karşılaştırır. Chrome dahil bazı tarayıcılar bunun için sesi kendi
+            konuşma hizmetlerine gönderir. Ayrıntılar için{" "}
+            <Link href="/privacy#speech">gizlilik metnine</Link> bak.
+          </p>
+        ),
+      },
+      {
+        q: "Konuşma alıştırması beni duymuyor. Neye bakmalıyım?",
+        a: (
+          <p>
+            Tarayıcı sorduğunda mikrofon izni ver, sistem ayarlarında doğru mikrofonun seçili
+            olduğunu kontrol et ve buton dinlediğini gösterdikten sonra konuş.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    title: "Sınıflar",
+    items: [
+      {
+        q: "Öğretmenimin sınıfına nasıl katılırım?",
+        a: (
+          <p>
+            Giriş yap, <Link href="/my-classes">Sınıflarım</Link> sayfasını aç ve öğretmeninin
+            verdiği altı karakterlik kodu yaz.
+          </p>
+        ),
+      },
+      {
+        q: "Öğretmenim neleri görebilir?",
+        a: (
+          <p>
+            Adını, e-posta adresini, seviye testi sonucunu, bitirdiğin dersleri, test sonuçlarını,
+            becerilerini ve en son ne zaman çalıştığını. Öğretmenler sadece kendi sınıflarındaki
+            öğrencileri görür. İstediğin zaman Sınıflarım sayfasından sınıftan ayrılabilirsin.
+          </p>
+        ),
+      },
+    ],
+  },
+];
+
 export default function FaqPage() {
+  const tr = getLang() === "tr";
+  const groups = tr ? GROUPS_TR : GROUPS_EN;
   return (
     <InfoPage
-      title="Frequently asked questions"
-      intro="Short answers about studying on CamPath. If your question is not here, ask us on GitHub."
+      title={tr ? "Sık sorulan sorular" : "Frequently asked questions"}
+      intro={
+        tr
+          ? "CamPath'te çalışmakla ilgili kısa cevaplar. Sorun burada yoksa GitHub'da bize sor."
+          : "Short answers about studying on CamPath. If your question is not here, ask us on GitHub."
+      }
     >
-      {GROUPS.map((group) => (
+      {groups.map((group) => (
         <section key={group.title} className="faq-group">
           <h2 className="text-h2">{group.title}</h2>
           {group.items.map((item) => (
