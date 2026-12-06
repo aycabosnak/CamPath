@@ -1,23 +1,33 @@
 "use client";
 
+/**
+ * Levels — the list of A1–C1 levels. Written for young learners: one
+ * colour per level, a short Turkish description, and the three parts
+ * every level has.
+ */
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ClipboardCheck, Dumbbell } from "lucide-react";
+import { ArrowRight, BookOpen, ClipboardCheck, Dumbbell, Target } from "lucide-react";
 import {
   getLearningLevels,
   type LearningLevelOverview,
 } from "@/services/learningDiscoveryService";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { useI18n } from "@/lib/i18n/client";
+import { levelColor } from "@/constants/levelTheme";
 
-function availabilityLabel(level: LearningLevelOverview): string {
-  const lessons = level.areas.reduce((sum, area) => sum + area.lessonCount, 0);
-  const practiceAreas = level.areas.filter((area) => area.practiceHref).length;
-  return `${lessons} lessons · ${practiceAreas} practice areas`;
+const PART_ICONS = [BookOpen, Dumbbell, ClipboardCheck];
+const PART_TONES = ["kid-tone-1", "kid-tone-2", "kid-tone-3"];
+
+function counts(level: LearningLevelOverview) {
+  return {
+    lessons: level.areas.reduce((sum, area) => sum + area.lessonCount, 0),
+    practice: level.areas.filter((area) => area.practiceHref).length,
+  };
 }
 
 export default function LearnPage() {
+  const { t } = useI18n();
+  const L = t.levels;
   const [levels, setLevels] = useState<LearningLevelOverview[] | null>(null);
 
   useEffect(() => {
@@ -26,8 +36,8 @@ export default function LearnPage() {
 
   if (!levels) {
     return (
-      <main className="max-w-4xl mx-auto px-6 py-16">
-        <p className="text-small text-ink-soft">Loading levels…</p>
+      <main className="max-w-5xl mx-auto px-6 py-16">
+        <p className="text-small text-ink-soft">{L.loading}</p>
       </main>
     );
   }
@@ -35,106 +45,96 @@ export default function LearnPage() {
   const recommended = levels.find((level) => level.isRecommended);
 
   return (
-    <main className="max-w-4xl mx-auto px-6 py-16">
-      <section className="mb-12">
-        <h1 className="text-display-l mb-4">Choose your level.</h1>
-        <p className="text-body-l text-ink-soft max-w-2xl mb-8">
-          Six levels from A1 to C1. Open one and you will find everything for that level in one place.
-        </p>
-        <ol className="level-parts" aria-label="What every level has">
-          <li>
-            <span className="level-parts-icon" aria-hidden="true"><BookOpen size={20} /></span>
-            <div>
-              <p className="level-parts-title">1. Lessons</p>
-              <p className="text-small text-ink-soft">Learn a topic with examples, then try a few questions.</p>
-            </div>
-          </li>
-          <li>
-            <span className="level-parts-icon" aria-hidden="true"><Dumbbell size={20} /></span>
-            <div>
-              <p className="level-parts-title">2. Practice</p>
-              <p className="text-small text-ink-soft">Extra questions on one skill, whenever you want more.</p>
-            </div>
-          </li>
-          <li>
-            <span className="level-parts-icon" aria-hidden="true"><ClipboardCheck size={20} /></span>
-            <div>
-              <p className="level-parts-title">3. Tests</p>
-              <p className="text-small text-ink-soft">Check what you know and finish the level.</p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      {recommended ? (
-        <Card className="mb-12 level-recommendation">
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="max-w-xl">
-              <p className="card-eyebrow mb-2">Recommended for you</p>
-              <h2 className="text-h2 mb-2">{recommended.meta.title}</h2>
-              <p className="text-small text-ink-soft mb-5">{recommended.meta.description}</p>
-              <ProgressBar
-                value={recommended.progressPercentage}
-                label={`${recommended.progress.completedCount} of ${recommended.progress.totalCount} learning steps complete`}
-              />
-            </div>
-            <Link href={`/tests/${recommended.meta.slug}`}>
-              <Button variant="primary">Continue this level</Button>
-            </Link>
-          </div>
-        </Card>
-      ) : (
-        <Card className="mb-12">
-          <div className="flex flex-wrap items-center justify-between gap-5">
-            <div>
-              <p className="card-eyebrow mb-2">Not sure where to begin?</p>
-              <p className="text-h3 mb-1">Find your starting level in about 15 minutes.</p>
-              <p className="text-small text-ink-soft">
-                The Placement Test measures six skills and recommends a level.
-              </p>
-            </div>
-            <Link href="/level-test">
-              <Button variant="primary">Take the Placement Test</Button>
-            </Link>
-          </div>
-        </Card>
-      )}
-
-      <section>
-        <div className="mb-6">
-          <h2 className="text-h2 mb-2">All levels</h2>
-          <p className="text-small text-ink-soft">
-            Nothing is locked: open any level, in any order.
-          </p>
+    <main className="kid-page">
+      <header className="kid-page-head">
+        <div className="max-w-5xl mx-auto px-6">
+          <h1 className="kid-page-title">{L.title}</h1>
+          <p className="kid-page-lead">{L.lead}</p>
+          <ol className="lv-parts" aria-label={L.partsLabel}>
+            {L.parts.map((part, i) => {
+              const Icon = PART_ICONS[i];
+              return (
+                <li key={part.title} className={PART_TONES[i]}>
+                  <span className="lv-parts-icon" aria-hidden="true"><Icon size={22} /></span>
+                  <div>
+                    <p className="lv-parts-title">{i + 1}. {part.title}</p>
+                    <p className="lv-parts-text">{part.text}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
         </div>
+      </header>
 
-        <div className="grid gap-4 level-grid">
-          {levels.map((level) => (
-            <Card key={level.meta.slug} className="level-card flex flex-col">
-              <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <span className="badge badge-neutral">{level.meta.shortLabel}</span>
-                {level.meta.isBridge && <span className="badge badge-sage">Bridge</span>}
-                {level.isRecommended && <span className="badge badge-pine">Recommended</span>}
+      <div className="max-w-5xl mx-auto px-6">
+        {recommended ? (
+          <section className="lv-mine" style={{ ["--lv" as string]: levelColor(recommended.meta.slug) }}>
+            <span className="lv-badge lv-badge-lg" aria-hidden="true">{recommended.meta.shortLabel}</span>
+            <div className="lv-mine-body">
+              <p className="lv-mine-label">{L.yourLevel}</p>
+              <h2 className="lv-mine-title">
+                {recommended.meta.shortLabel} {t.levelNames[recommended.meta.slug]}
+              </h2>
+              <div className="lv-bar" role="progressbar" aria-valuenow={recommended.progressPercentage} aria-valuemin={0} aria-valuemax={100} aria-label={L.progress}>
+                <span style={{ width: `${recommended.progressPercentage}%` }} />
               </div>
-              <h2 className="text-h3 mb-2">{level.meta.title}</h2>
-              <p className="text-small text-ink-soft mb-4">{level.meta.description}</p>
-              <p className="text-caption normal-case mb-4">{availabilityLabel(level)}</p>
-              <ProgressBar
-                value={level.progressPercentage}
-                label="Level progress"
-                className="mb-5"
-              />
-              <div className="mt-auto">
-                <Link href={`/tests/${level.meta.slug}`}>
-                  <Button variant={level.isRecommended ? "primary" : "secondary"}>
-                    Open level
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </section>
+            </div>
+            <Link href={`/tests/${recommended.meta.slug}`} className="btn btn-primary btn-lg kid-cta">
+              {L.continueLevel} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+            </Link>
+          </section>
+        ) : (
+          <section className="lv-mine lv-mine-plain">
+            <span className="lv-mine-icon" aria-hidden="true"><Target size={28} /></span>
+            <div className="lv-mine-body">
+              <h2 className="lv-mine-title">{L.notSureTitle}</h2>
+              <p className="text-ink-soft">{L.notSureText}</p>
+            </div>
+            <Link href="/level-test" className="btn btn-primary btn-lg kid-cta">
+              {L.notSureButton} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+            </Link>
+          </section>
+        )}
+
+        <section className="lv-all">
+          <h2 className="kid-h2-left">{L.allLevels}</h2>
+          <p className="text-ink-soft mb-6">{L.allLevelsText}</p>
+          <ul className="lv-grid">
+            {levels.map((level) => {
+              const c = counts(level);
+              return (
+                <li key={level.meta.slug}>
+                  <Link
+                    href={`/tests/${level.meta.slug}`}
+                    className="lv-card"
+                    style={{ ["--lv" as string]: levelColor(level.meta.slug) }}
+                  >
+                    <div className="lv-card-top">
+                      <span className="lv-badge" aria-hidden="true">{level.meta.shortLabel}</span>
+                      <div>
+                        <h3 className="lv-card-title">
+                          <span className="sr-only">{level.meta.shortLabel} </span>
+                          {t.levelNames[level.meta.slug] ?? level.meta.title}
+                        </h3>
+                        {level.isRecommended ? <span className="lv-mine-chip">{L.yourLevel}</span> : null}
+                      </div>
+                    </div>
+                    <p className="lv-card-text">{t.levelDescriptions[level.meta.slug] ?? level.meta.description}</p>
+                    <p className="lv-card-count">{L.counts(c.lessons, c.practice)}</p>
+                    <div className="lv-bar" role="progressbar" aria-valuenow={level.progressPercentage} aria-valuemin={0} aria-valuemax={100} aria-label={L.progress}>
+                      <span style={{ width: `${level.progressPercentage}%` }} />
+                    </div>
+                    <span className="lv-card-open">
+                      {L.open} <ArrowRight size={16} aria-hidden="true" />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
     </main>
   );
 }
