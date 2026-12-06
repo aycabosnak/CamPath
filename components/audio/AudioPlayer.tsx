@@ -16,6 +16,7 @@
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { useI18n } from "@/lib/i18n/client";
 
 type AudioStatus = "loading" | "ready" | "error";
 
@@ -28,7 +29,7 @@ function formatTime(seconds: number): string {
 
 export function AudioPlayer({
   src,
-  label = "Listening clip",
+  label,
   maxPlays,
   playsUsed = 0,
   onPlayAttempt,
@@ -44,12 +45,14 @@ export function AudioPlayer({
   const positionId = useId();
   const playbackCountedRef = useRef(false);
   const attemptLockRef = useRef(false);
+  const { t } = useI18n();
+  const A = t.audio;
   const [status, setStatus] = useState<AudioStatus>(src ? "loading" : "error");
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [errorMessage, setErrorMessage] = useState(
-    src ? null : "No audio file is linked to this question."
+    src ? null : A.noFile
   );
 
   const limited = maxPlays !== undefined;
@@ -63,7 +66,7 @@ export function AudioPlayer({
 
     if (!src || !audio) {
       setStatus("error");
-      setErrorMessage("No audio file is linked to this question.");
+      setErrorMessage(A.noFile);
       return;
     }
 
@@ -100,7 +103,7 @@ export function AudioPlayer({
     function onError() {
       setStatus("error");
       setIsPlaying(false);
-      setErrorMessage("This clip could not be loaded. The audio file may be missing.");
+      setErrorMessage(A.loadFail);
     }
 
     function onPlay() {
@@ -155,7 +158,7 @@ export function AudioPlayer({
       }
     } catch {
       setStatus("error");
-      setErrorMessage("The browser could not play this clip.");
+      setErrorMessage(A.playFail);
     } finally {
       attemptLockRef.current = false;
     }
@@ -198,12 +201,12 @@ export function AudioPlayer({
   const restartDisabled = Boolean(limited && !canStartNewPlay);
 
   return (
-    <div className="audio-player card" role="group" aria-label={label}>
+    <div className="audio-player card" role="group" aria-label={label ?? t.lesson.listeningClip}>
       <audio ref={audioRef} src={src || undefined} preload="metadata" hidden />
 
       {status === "loading" && (
         <p className="text-small text-ink-soft" aria-live="polite">
-          Loading audio…
+          {A.loadingAudio}
         </p>
       )}
 
@@ -217,7 +220,7 @@ export function AudioPlayer({
         <>
           {limited && (
             <p className="text-caption mb-3" aria-live="polite">
-              Plays: {playsUsed} / {maxPlays}
+              {A.plays(playsUsed, maxPlays ?? 0)}
             </p>
           )}
 
@@ -227,18 +230,18 @@ export function AudioPlayer({
               size="sm"
               onClick={togglePlay}
               disabled={playDisabled}
-              aria-label={isPlaying ? "Pause audio" : playDisabled ? "Play audio, listening limit reached" : "Play audio"}
+              aria-label={isPlaying ? A.pauseAria : playDisabled ? A.playLimitAria : A.playAria}
             >
-              {isPlaying ? "Pause" : "Play"}
+              {isPlaying ? A.pause : A.play}
             </Button>
             <Button
               variant="secondary"
               size="sm"
               onClick={restart}
               disabled={restartDisabled}
-              aria-label={restartDisabled ? "Restart audio, listening limit reached" : "Restart audio from the beginning"}
+              aria-label={restartDisabled ? A.restartLimitAria : A.restartAria}
             >
-              Restart
+              {A.restart}
             </Button>
             <span className="text-data text-small audio-player-time">
               {formatTime(currentTime)} / {formatTime(duration)}
@@ -246,7 +249,7 @@ export function AudioPlayer({
           </div>
 
           <label className="sr-only" htmlFor={positionId}>
-            Playback position
+            {A.position}
           </label>
           <input
             id={positionId}
@@ -259,13 +262,13 @@ export function AudioPlayer({
             aria-valuemin={0}
             aria-valuemax={Math.round(duration)}
             aria-valuenow={Math.round(currentTime)}
-            aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
+            aria-valuetext={A.timeOf(formatTime(currentTime), formatTime(duration))}
             onChange={(e) => seek(Number(e.target.value))}
           />
 
           {limitReached && (
             <p className="text-small text-ink-soft mt-3" role="status">
-              Listening limit reached — you have used both plays.
+              {A.limitReached}
             </p>
           )}
         </>

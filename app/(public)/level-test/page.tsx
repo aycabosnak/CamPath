@@ -1,56 +1,79 @@
 /**
  * app/(public)/level-test/page.tsx
  *
- * Experience Blueprint 1.1 — Placement Test intro. No account
- * required to start; see services/placementTestService.ts and the
- * Guest → Account Claim flow (Database & API Design doc, 5.2) for
- * why signup is deferred to the results screen, not required here.
+ * Placement Test intro. No account is needed to start; the result is
+ * kept on this device and synced if the learner signs in.
  */
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
-import { SkillBadge } from "@/components/ui/Badge";
+import { ArrowRight, Clock, Compass, Layers, Lightbulb } from "lucide-react";
 import type { Skill } from "@/components/types";
+import { PLACEMENT_QUESTIONS } from "@/lib/mock-data/placementQuestions";
+import { SKILL_COLOR } from "@/constants/skillTheme";
+import { SkillIcon } from "@/components/brand/SkillIcon";
+import { getT } from "@/lib/i18n/server";
 
-const SKILLS_MEASURED: Skill[] = [
-  "grammar",
-  "vocabulary",
-  "listening",
-  "reading",
-  "useOfEnglish",
-  "writing",
-];
+const SKILLS_MEASURED: Skill[] = ["grammar", "vocabulary", "listening", "reading", "useOfEnglish", "writing"];
 
 export default function LevelTestIntroPage() {
+  const t = getT();
+  const P = t.placement;
   return (
-    <main className="max-w-2xl mx-auto px-6 py-16">
-      <p className="text-caption mb-2">Placement Test</p>
-      <h1 className="text-display-l mb-4">Find your starting point.</h1>
-      <p className="text-body-l text-ink-soft mb-10">
-        A short, honest assessment across six skills. It takes about 15
-        minutes and tells us exactly where to start your CamPath —
-        nothing more, nothing less.
-      </p>
+    <main className="kid-page tq" style={{ "--lv": "var(--tone-1)" } as CSSProperties}>
+      <div className="max-w-2xl mx-auto px-6 pt-12">
+        <section className="tq-intro">
+          <span className="tq-intro-icon" aria-hidden="true">
+            <Compass size={34} />
+          </span>
+          <p className="tq-en" lang="en">{P.en}</p>
+          <h1 className="tq-title">{P.title}</h1>
+          <p className="tq-lead">{P.lead}</p>
 
-      <Card className="mb-10">
-        <p className="text-h3 mb-4">What we'll measure</p>
-        <div className="flex flex-wrap gap-2">
-          {SKILLS_MEASURED.map((skill) => (
-            <SkillBadge key={skill} skill={skill} />
-          ))}
-        </div>
-        <p className="text-small text-ink-soft mt-4">
-          Your result gives you a CEFR level, a CamPath Stage, and a
-          breakdown of where each skill currently stands — the same
-          view you'll see throughout My Journey.
-        </p>
-      </Card>
+          <ul className="tq-facts">
+            <li>
+              <Layers size={20} aria-hidden="true" /> {P.facts(PLACEMENT_QUESTIONS.length)}
+            </li>
+            <li>
+              <Clock size={20} aria-hidden="true" /> {P.factTime}
+            </li>
+            <li>
+              <span className="tq-fact-skills" aria-hidden="true">
+                {SKILLS_MEASURED.slice(0, 4).map((s) => (
+                  <span key={s} style={{ color: SKILL_COLOR[s] }}>
+                    <SkillIcon skill={s} size={18} />
+                  </span>
+                ))}
+              </span>
+              {P.factSkills}
+            </li>
+          </ul>
 
-      <Link href="/level-test/take">
-        <Button variant="primary" size="lg">
-          Start Placement Test
-        </Button>
-      </Link>
+          <p className="tq-measured-title">{P.measured}</p>
+          <ul className="tq-measured">
+            {SKILLS_MEASURED.map((s) => (
+              <li key={s} className="tq-skill-chip" style={{ "--skill": SKILL_COLOR[s] } as CSSProperties}>
+                <SkillIcon skill={s} size={16} /> {t.skills[s]}
+                <span className="tq-skill-chip-en" lang="en">{t.skillsEn[s]}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="tq-tips">
+            <p className="tq-tips-title">
+              <Lightbulb size={18} aria-hidden="true" /> {P.tips}
+            </p>
+            <ul>
+              <li>{P.tip1}</li>
+              <li>{P.tip2}</li>
+              <li>{P.tip3}</li>
+            </ul>
+          </div>
+
+          <Link href="/level-test/take" className="btn btn-primary btn-lg tq-start">
+            {P.start} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
+          </Link>
+        </section>
+      </div>
     </main>
   );
 }
