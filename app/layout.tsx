@@ -1,19 +1,16 @@
 import "./globals.css";
 import { SyncAgent } from "@/components/auth/SyncAgent";
-import { IBM_Plex_Mono, Newsreader, Source_Sans_3 } from "next/font/google";
+import { Figtree, IBM_Plex_Mono } from "next/font/google";
 
-const displayFont = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-newsreader",
-  display: "swap",
-  adjustFontFallback: false,
-});
-
-const bodyFont = Source_Sans_3({
-  subsets: ["latin"],
-  variable: "--font-source-sans",
+// One geometric sans for headings and text: bold, rounded and friendly.
+const displayFont = Figtree({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-figtree",
   display: "swap",
 });
+
+const bodyFont = displayFont;
 
 const dataFont = IBM_Plex_Mono({
   subsets: ["latin"],
