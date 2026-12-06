@@ -8,7 +8,7 @@
 
 The `master` branch held Credible V1 (below); `main` held a parallel line of work built on an older snapshot. In 2026-12 they were merged with **Credible V1 as the base**, and the following were ported on top:
 
-- **Backend & accounts** (`backend/`): ASP.NET Core 8 Web API, EF Core + SQLite, JWT auth, 37 xUnit integration tests. Optional sign-up; signed-out use is unchanged.
+- **Backend & accounts** (`backend/`): ASP.NET Core 8 Web API, EF Core + SQLite, JWT auth, 46 xUnit integration tests. Optional sign-up; signed-out use is unchanged. Self-service account page: rename, change password, download data, delete account.
 - **Cross-device sync:** when signed in, `services/syncService.ts` pushes the whole local `ProgressState` and writes back the merged state (idempotent, order-independent merge rules — see `backend/README.md`). Practice minutes (which Credible V1 adds to study time) are kept server-side as a max, so they are never double-counted.
 - **Teacher panel:** teacher accounts, classes with join codes, roster with a skill-mastery heatmap, assignments (lesson / Mixed Test / Progress Check) with completion derived from synced progress, student detail pages. Students: `/my-classes`.
 - **Listening & Speaking lessons** for A1–C1 (`lib/mock-data/audioLessons.ts`), voiced by the browser (Web Speech API). **Recorded mp3 audio always takes precedence** (`audio_src` → AudioPlayer); browser voice (`audio_script` → ListenPlayer) is used only where no recording exists.

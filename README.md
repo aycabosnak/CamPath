@@ -67,7 +67,7 @@ The web app runs without the API too; the API adds sign-in and sync. Listening a
 ## Tests
 
 ```bash
-cd backend && dotnet test     # 37 integration tests: auth, roles, sync merge rules, class access control
+cd backend && dotnet test     # 46 integration tests: auth, account, roles, sync merge rules, class access control
 npm run validate:content      # content gate: 307 questions
 npx tsc --noEmit              # frontend type-check
 ```

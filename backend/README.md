@@ -31,6 +31,9 @@ dotnet test
 | POST | `/api/auth/register` | – | Create account → `{ accessToken, expiresAt, user }` |
 | POST | `/api/auth/login` | – | Sign in → same shape |
 | GET | `/api/auth/me` | JWT | Current user |
+| PATCH / DELETE | `/api/account` | JWT | Change display name / delete the account (password required; cascades to progress, memberships and owned classes) |
+| POST | `/api/account/password` | JWT | Change password (current password required, rate-limited) |
+| GET | `/api/account/export` | JWT | Everything stored about the account, as a JSON download |
 | GET | `/api/progress` | JWT | Full progress state |
 | PUT | `/api/progress/sync` | JWT | Merge this device's state into the account, return merged state |
 | GET | `/api/health` | – | Liveness + database check |

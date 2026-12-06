@@ -1,14 +1,6 @@
-/**
- * Account Settings
- *
- * PLACEHOLDER — scaffold only, no implementation yet.
- * 
- */
+import { redirect } from "next/navigation";
+
+/** Old scaffold URL — account settings live at /account. */
 export default function Page() {
-  return (
-    <main className="max-w-3xl mx-auto px-6 py-16">
-      <p className="text-caption mb-2">Scaffold placeholder</p>
-      <h1 className="text-h1">Account Settings</h1>
-    </main>
-  );
+  redirect("/account");
 }

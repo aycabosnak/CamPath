@@ -29,7 +29,8 @@ export type AnalyticsEventName =
   | "signup"
   | "login"
   | "logout"
-  | "progress_synced";
+  | "progress_synced"
+  | "account_deleted";
 
 export interface AnalyticsEvent {
   event: AnalyticsEventName;

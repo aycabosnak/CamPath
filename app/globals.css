@@ -1119,3 +1119,31 @@
     .hp-skill-card { min-height: 0; }
   }
 }
+
+/* ---------- Account page ---------- */
+@layer components {
+  .account-section { padding: 36px 0; border-top: 1px solid var(--color-line); }
+  .account-form { max-width: 26rem; }
+  .account-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .account-facts dt { font-size: 13px; font-weight: 600; color: var(--color-ink-soft); }
+  .account-facts dd { margin: 2px 0 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  .account-status { margin-top: 14px; font-size: 15px; font-weight: 600; color: var(--color-pine); }
+  .account-status-error { color: var(--color-brick); }
+  .account-check { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; font-size: 15px; line-height: 22px; cursor: pointer; }
+  .account-check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--color-ink); flex: none; }
+  .account-danger {
+    margin-top: 12px;
+    padding: 32px;
+    border: 1px solid rgba(179, 38, 30, 0.35);
+    border-radius: 20px;
+    background: #FFF7F6;
+  }
+  .btn-danger { background: #B3261E; color: #FFFFFF; }
+  .btn-danger:hover { background: #8F1E18; }
+  .btn-danger-outline { background: #FFFFFF; color: #B3261E; border: 1.5px solid #B3261E; }
+  .btn-danger-outline:hover { background: #FDECEA; }
+  @media (max-width: 560px) {
+    .account-facts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .account-danger { padding: 24px 20px; }
+  }
+}
