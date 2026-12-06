@@ -3,9 +3,8 @@ import { TEST_LEVELS } from "@/constants/testLevels";
 
 const LEVELS = TEST_LEVELS.filter((level) => level.cefr !== null);
 const PLATFORM_LINKS = [
-  { label: "Learn", href: "/learn" },
-  { label: "Tests", href: "/tests" },
-  { label: "Practice", href: "/practice" },
+  { label: "All levels", href: "/learn" },
+  { label: "Practise your weakest skill", href: "/practice" },
   { label: "My Journey", href: "/my-journey" },
   { label: "Placement Test", href: "/level-test" },
   { label: "My Classes", href: "/my-classes" },

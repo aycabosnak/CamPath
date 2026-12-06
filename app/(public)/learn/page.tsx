@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { BookOpen, ClipboardCheck, Dumbbell } from "lucide-react";
 import {
   getLearningLevels,
   type LearningLevelOverview,
@@ -36,12 +37,33 @@ export default function LearnPage() {
   return (
     <main className="max-w-4xl mx-auto px-6 py-16">
       <section className="mb-12">
-        <p className="text-caption mb-2">Learn</p>
-        <h1 className="text-display-l mb-4">Learn English by level.</h1>
-        <p className="text-body-l text-ink-soft max-w-2xl">
-          Choose a CEFR level, study short lessons with guided practice,
-          then check your understanding when you are ready.
+        <h1 className="text-display-l mb-4">Choose your level.</h1>
+        <p className="text-body-l text-ink-soft max-w-2xl mb-8">
+          Six levels from A1 to C1. Open one and you will find everything for that level in one place.
         </p>
+        <ol className="level-parts" aria-label="What every level has">
+          <li>
+            <span className="level-parts-icon" aria-hidden="true"><BookOpen size={20} /></span>
+            <div>
+              <p className="level-parts-title">1. Lessons</p>
+              <p className="text-small text-ink-soft">Learn a topic with examples, then try a few questions.</p>
+            </div>
+          </li>
+          <li>
+            <span className="level-parts-icon" aria-hidden="true"><Dumbbell size={20} /></span>
+            <div>
+              <p className="level-parts-title">2. Practice</p>
+              <p className="text-small text-ink-soft">Extra questions on one skill, whenever you want more.</p>
+            </div>
+          </li>
+          <li>
+            <span className="level-parts-icon" aria-hidden="true"><ClipboardCheck size={20} /></span>
+            <div>
+              <p className="level-parts-title">3. Tests</p>
+              <p className="text-small text-ink-soft">Check what you know and finish the level.</p>
+            </div>
+          </li>
+        </ol>
       </section>
 
       {recommended ? (
@@ -80,10 +102,9 @@ export default function LearnPage() {
 
       <section>
         <div className="mb-6">
-          <p className="card-eyebrow mb-2">All levels</p>
-          <h2 className="text-h2 mb-2">Browse the curriculum</h2>
+          <h2 className="text-h2 mb-2">All levels</h2>
           <p className="text-small text-ink-soft">
-            Nothing is locked. Unavailable skills are labelled honestly inside each level.
+            Nothing is locked: open any level, in any order.
           </p>
         </div>
 

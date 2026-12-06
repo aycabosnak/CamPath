@@ -1313,3 +1313,12 @@
     .lesson-prompt { font-size: 21px; line-height: 28px; }
   }
 }
+
+/* ---------- Levels page: what every level has ---------- */
+@layer components {
+  .level-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .level-parts li { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 18px; background: #F6F6F7; }
+  .level-parts-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9999px; background: #FFFFFF; color: var(--color-ink); }
+  .level-parts-title { font-weight: 800; font-size: 17px; margin-bottom: 2px; }
+  @media (max-width: 760px) { .level-parts { grid-template-columns: minmax(0, 1fr); } }
+}
