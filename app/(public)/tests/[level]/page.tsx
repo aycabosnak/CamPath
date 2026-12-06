@@ -105,7 +105,9 @@ export default function TestLevelPage() {
               {next ? (
                 <>
                   <p className="lh-label">{T.nextTitle} · {nextKind}</p>
-                  <p className="lh-big" lang="en">{next.title}</p>
+                  <p className="lh-big" lang={next.type === "lesson" ? "en" : undefined}>
+                    {next.type === "lesson" ? next.title : next.type === "test" ? T.mixedName : T.checkName}
+                  </p>
                   <Link href={next.href} className="btn btn-primary btn-lg kid-cta">
                     {T.continue} <ArrowRight size={18} className="ml-2" aria-hidden="true" />
                   </Link>
@@ -191,7 +193,7 @@ export default function TestLevelPage() {
             ) : null}
             {comingTests.map((test) => (
               <div key={test.id} className="lh-test is-off">
-                <h3 className="lh-test-name">{test.title}</h3>
+                <h3 className="lh-test-name">{T.moreTest}</h3>
                 <p className="lh-skill-text">{T.comingSoon}</p>
               </div>
             ))}
@@ -209,7 +211,13 @@ export default function TestLevelPage() {
                   <span className="lh-path-dot" aria-hidden="true">
                     {node.state === "completed" ? <Check size={14} strokeWidth={3} /> : node.order}
                   </span>
-                  <Link href={node.href} className="lh-path-title" lang="en">{node.title}</Link>
+                  {node.href.includes("/lessons/") ? (
+                    <Link href={node.href} className="lh-path-title" lang="en">{node.title}</Link>
+                  ) : (
+                    <Link href={node.href} className="lh-path-title">
+                      {node.href.endsWith("/progress-check") ? T.checkName : T.mixedName}
+                    </Link>
+                  )}
                   <span className="lh-path-state">
                     {node.state === "completed" ? T.stateDone : node.state === "recommended" ? T.stateNext : T.stateLater}
                   </span>

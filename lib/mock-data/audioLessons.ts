@@ -78,6 +78,79 @@ export const AUDIO_LESSONS: Record<string, CurriculumLesson[]> = {
       questions: [],
       completionMessage: "You can now introduce yourself out loud using the verb 'to be' and family words.",
     },
+    // ---- Second lesson set (December 2026)
+    {
+      id: "a1-listening-2",
+      level: "a1-elementary",
+      skill: "listening",
+      title: "Numbers, Prices & Times",
+      introLabel: "Listening",
+      introText:
+        "In shops and cafés, people say prices and times quickly. Listen for the number words: 'two pounds fifty' is £2.50, and 'half past four' is 4:30. Play the clip once for the general idea, then again to check the numbers.",
+      audioScript: [
+        { speaker: "Boy", text: "Hello. How much is the chocolate cake, please?" },
+        { speaker: "Woman", text: "It's two pounds fifty." },
+        { speaker: "Boy", text: "And the orange juice?" },
+        { speaker: "Woman", text: "The orange juice is one pound twenty." },
+        { speaker: "Boy", text: "OK, one cake and one juice, please. What time do you close today?" },
+        { speaker: "Woman", text: "We close at half past six today. Tomorrow we open at nine." },
+      ],
+      questions: [
+        {
+          prompt: "How much is the chocolate cake?",
+          options: ["£1.20", "£2.15", "£2.50", "£5.20"],
+          correctAnswer: "£2.50",
+          reviewFeedback: "Review this concept — the woman says 'two pounds fifty', which is £2.50.",
+          successFeedback: OK,
+        },
+        {
+          prompt: "How much is the orange juice?",
+          options: ["£1.20", "£1.12", "£2.20", "£12"],
+          correctAnswer: "£1.20",
+          reviewFeedback: "Review this concept — 'one pound twenty' is £1.20.",
+          successFeedback: OK,
+        },
+        {
+          prompt: "What time does the café close today?",
+          options: ["6:00", "6:30", "5:30", "9:00"],
+          correctAnswer: "6:30",
+          reviewFeedback: "Review this concept — 'half past six' means thirty minutes after six: 6:30.",
+          successFeedback: OK,
+        },
+        {
+          prompt: "What does the boy buy?",
+          options: ["Two cakes", "One cake and one juice", "Two juices", "One cake and one coffee"],
+          correctAnswer: "One cake and one juice",
+          reviewFeedback: "Review this concept — the boy says 'one cake and one juice, please'.",
+          successFeedback: OK,
+        },
+        {
+          prompt: "What time does the café open tomorrow?",
+          options: ["At 6:30", "At 9:00", "At 9:30", "At 2:50"],
+          correctAnswer: "At 9:00",
+          reviewFeedback: "Review this concept — the woman says 'we open at nine tomorrow'.",
+          successFeedback: OK,
+        },
+      ],
+      completionMessage: "You can now catch prices and times when people say them in a shop or café.",
+    },
+    {
+      id: "a1-speaking-2",
+      level: "a1-elementary",
+      skill: "speaking",
+      title: "Likes & Dislikes",
+      introLabel: "Speaking",
+      introText:
+        "Say what you like and don't like, and ask the other person. Listen to each sentence, then say it yourself. Use the present simple and food words from this level.",
+      speakingPrompts: [
+        { text: "I like apples and orange juice.", tip: "Link the words: like-apples sounds like 'lie-kapples'." },
+        { text: "I don't like cheese.", tip: "Stress DON'T: I DON'T like cheese." },
+        { text: "My brother loves football.", tip: "Don't forget the -s: loves." },
+        { text: "What about you? Do you like pizza?", tip: "Your voice goes up at the end of a yes/no question." },
+      ],
+      questions: [],
+      completionMessage: "You can now say what you like and don't like, and ask someone else.",
+    },
   ],
 
   // ------------------------------------------------------------- A2
