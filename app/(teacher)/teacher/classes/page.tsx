@@ -11,9 +11,12 @@ import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/Form";
 import { TeacherGate } from "@/components/teacher/TeacherGate";
 import { createClass, getMyClasses, type ClassSummary } from "@/lib/api-client/teacher";
-import { ApiError } from "@/lib/api-client";
+import { useI18n } from "@/lib/i18n/client";
+import { apiErrorText } from "@/lib/i18n/apiErrors";
 
 function ClassesView() {
+  const { t, lang } = useI18n();
+  const T = t.teacher;
   const [classes, setClasses] = useState<ClassSummary[] | null>(null);
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +25,8 @@ function ClassesView() {
   useEffect(() => {
     getMyClasses()
       .then(setClasses)
-      .catch((e) => setError(e instanceof ApiError ? e.message : "CamPath's server can't be reached right now."));
+      .catch((e) => setError(apiErrorText(e, lang, t.common.serverDown)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleCreate(e: FormEvent) {
@@ -35,7 +39,7 @@ function ClassesView() {
       setClasses((prev) => [created, ...(prev ?? [])]);
       setName("");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't create the class. Try again.");
+      setError(apiErrorText(err, lang, t.common.serverDown));
     } finally {
       setBusy(false);
     }
@@ -43,18 +47,16 @@ function ClassesView() {
 
   return (
     <main className="max-w-5xl mx-auto px-6 py-16">
-      <p className="text-caption mb-3">Teacher area</p>
-      <h1 className="text-h1 mb-3">Your classes</h1>
-      <p className="text-body text-ink-soft mb-10">
-        Create a class, share its join code with your students, and follow their CamPath progress here.
-      </p>
+      <p className="text-caption mb-3">{T.area}</p>
+      <h1 className="text-h1 mb-3">{T.classesTitle}</h1>
+      <p className="text-body text-ink-soft mb-10">{T.classesLead}</p>
 
       <Card className="mb-10">
         <form onSubmit={handleCreate} className="flex flex-wrap items-end gap-4">
           <div style={{ flex: "1 1 260px" }}>
             <TextField
-              label="New class name"
-              placeholder="e.g. B2 First — Tuesday evening"
+              label={T.newClass}
+              placeholder={T.newClassEg}
               value={name}
               maxLength={80}
               onChange={(e) => setName(e.target.value)}
@@ -62,7 +64,7 @@ function ClassesView() {
           </div>
           <div className="mb-4">
             <Button type="submit" variant="primary" disabled={busy || !name.trim()}>
-              {busy ? "Creating…" : "Create class"}
+              {busy ? T.creating : T.create}
             </Button>
           </div>
         </form>
@@ -73,9 +75,9 @@ function ClassesView() {
         )}
       </Card>
 
-      {classes === null && !error && <p className="text-small text-ink-soft">Loading your classes…</p>}
+      {classes === null && !error && <p className="text-small text-ink-soft">{T.loadingClasses}</p>}
       {classes?.length === 0 && (
-        <p className="text-body text-ink-soft">No classes yet — create your first one above.</p>
+        <p className="text-body text-ink-soft">{T.noClasses}</p>
       )}
 
       <div className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
@@ -83,10 +85,9 @@ function ClassesView() {
           <Link key={c.id} href={`/teacher/classes/${c.id}`} className="card block" style={{ textDecoration: "none" }}>
               <p className="text-h3 mb-2">{c.name}</p>
               <p className="text-small text-ink-soft mb-4">
-                {c.studentCount} {c.studentCount === 1 ? "student" : "students"} · {c.assignmentCount}{" "}
-                {c.assignmentCount === 1 ? "assignment" : "assignments"}
+                {T.counts(c.studentCount, c.assignmentCount)}
               </p>
-              <p className="card-eyebrow mb-1">Join code</p>
+              <p className="card-eyebrow mb-1">{T.joinCode}</p>
               <p className="text-h3" style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.15em" }}>
                 {c.inviteCode}
               </p>

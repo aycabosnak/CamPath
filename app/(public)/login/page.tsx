@@ -14,7 +14,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TextField } from "@/components/ui/Form";
-import { ApiError } from "@/lib/api-client";
+import { useI18n } from "@/lib/i18n/client";
+import { apiErrorText } from "@/lib/i18n/apiErrors";
 import { AUTH_CHANGED_EVENT, readSession, type AuthSession } from "@/lib/authSession";
 import { signIn, signOut, signUp } from "@/services/authService";
 import { getLastSyncedAt, syncNow, PROGRESS_SYNCED_EVENT } from "@/services/syncService";
@@ -22,16 +23,10 @@ import { formatDate } from "@/lib/formatDate";
 
 type Mode = "signIn" | "signUp";
 
-function errorMessage(err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.status >= 500) return "CamPath's server can't be reached right now. Your progress is still saved on this device.";
-    return err.message;
-  }
-  return "CamPath's server can't be reached right now. Your progress is still saved on this device.";
-}
-
 export default function LoginPage() {
   const router = useRouter();
+  const { t, lang } = useI18n();
+  const A = t.auth;
   const [session, setSession] = useState<AuthSession | null | undefined>(undefined);
   const [mode, setMode] = useState<Mode>("signIn");
   const [email, setEmail] = useState("");
@@ -68,12 +63,12 @@ export default function LoginPage() {
           : await signUp(email.trim(), password, displayName.trim(), role);
       if (outcome.status === "failed") {
         // Signed in, but the first sync didn't go through — say so honestly.
-        setSyncNote(`Signed in, but syncing failed: ${outcome.message} We'll retry automatically.`);
+        setSyncNote(A.syncFailed(outcome.message));
         return;
       }
       router.push(readSession()?.user.role === "teacher" ? "/teacher/classes" : "/my-journey");
     } catch (err) {
-      setError(errorMessage(err));
+      setError(apiErrorText(err, lang, t.common.serverDown));
     } finally {
       setBusy(false);
       setPassword("");
@@ -88,10 +83,10 @@ export default function LoginPage() {
     setSyncNote(
       outcome.status === "synced"
         ? outcome.changedLocally
-          ? "Synced — progress from your other devices is now on this one."
-          : "Synced — everything is up to date."
+          ? A.synced
+          : A.upToDate
         : outcome.status === "failed"
-          ? `Sync failed: ${outcome.message}`
+          ? A.syncError(outcome.message)
           : null
     );
   }
@@ -99,7 +94,7 @@ export default function LoginPage() {
   if (session === undefined) {
     return (
       <main className="max-w-md mx-auto px-6 py-24">
-        <p className="text-small text-ink-soft">Loading…</p>
+        <p className="text-small text-ink-soft">{t.common.loading}</p>
       </main>
     );
   }
@@ -108,16 +103,16 @@ export default function LoginPage() {
   if (session) {
     return (
       <main className="max-w-md mx-auto px-6 py-24">
-        <p className="text-caption mb-3">Account</p>
-        <h1 className="text-h1 mb-6">Hi, {session.user.displayName}.</h1>
+        <p className="text-caption mb-3">{t.account.title}</p>
+        <h1 className="text-h1 mb-6">{A.hi(session.user.displayName)}</h1>
         <Card className="mb-6">
-          <p className="card-eyebrow mb-1">Signed in as</p>
+          <p className="card-eyebrow mb-1">{A.signedInAs}</p>
           <p className="text-body mb-4">
-            {session.user.email} · {session.user.role === "teacher" ? "Teacher" : "Student"}
+            {session.user.email} · {session.user.role === "teacher" ? t.common.teacher : t.common.student}
           </p>
-          <p className="card-eyebrow mb-1">Progress sync</p>
+          <p className="card-eyebrow mb-1">{A.sync}</p>
           <p className="text-body">
-            {lastSynced ? `Last synced ${formatDate(lastSynced)}` : "Not synced yet on this device."}
+            {lastSynced ? A.lastSynced(formatDate(lastSynced, lang)) : A.notSynced}
           </p>
         </Card>
         {syncNote && (
@@ -128,25 +123,25 @@ export default function LoginPage() {
         <div className="flex flex-wrap gap-3">
           {session.user.role === "teacher" ? (
             <Link href="/teacher/classes">
-              <Button variant="primary" size="lg">Your classes</Button>
+              <Button variant="primary" size="lg">{A.toClasses}</Button>
             </Link>
           ) : (
             <Link href="/my-journey">
-              <Button variant="primary" size="lg">Go to My Journey</Button>
+              <Button variant="primary" size="lg">{A.toJourney}</Button>
             </Link>
           )}
           <Button variant="secondary" size="lg" onClick={handleSyncNow} disabled={busy}>
-            {busy ? "Syncing…" : "Sync now"}
+            {busy ? A.syncing : A.syncNow}
           </Button>
           <Link href="/account">
-            <Button variant="tertiary" size="lg">Account settings</Button>
+            <Button variant="tertiary" size="lg">{A.settings}</Button>
           </Link>
           <Button variant="tertiary" size="lg" onClick={() => signOut()}>
-            Sign out
+            {A.signOut}
           </Button>
         </div>
         <p className="text-small text-ink-soft mt-6">
-          Signing out keeps your progress on this device. It stays saved in your account too.
+          {A.signOutNote}
         </p>
       </main>
     );
@@ -155,14 +150,13 @@ export default function LoginPage() {
   // ----------------------------------------------------- signed out
   return (
     <main className="max-w-md mx-auto px-6 py-24">
-      <p className="text-caption mb-3">{mode === "signIn" ? "Sign in" : "Create account"}</p>
-      <h1 className="text-h1 mb-4">{mode === "signIn" ? "Welcome back." : "Save your progress."}</h1>
+      <p className="text-caption mb-3">{mode === "signIn" ? A.signIn : A.signUp}</p>
+      <h1 className="text-h1 mb-4">{mode === "signIn" ? A.welcomeBack : A.saveProgress}</h1>
       <p className="text-body text-ink-soft mb-8">
-        An account is optional. It backs up your Placement Test result and progress and keeps them in
-        sync across your devices. Anything you&apos;ve already done on this device is added to your account.
+        {A.lead}
       </p>
 
-      <div className="flex gap-2 mb-6" role="tablist" aria-label="Sign in or create account">
+      <div className="flex gap-2 mb-6" role="tablist" aria-label={A.tabsAria}>
         {(["signIn", "signUp"] as const).map((m) => (
           <Button
             key={m}
@@ -175,7 +169,7 @@ export default function LoginPage() {
               setError(null);
             }}
           >
-            {m === "signIn" ? "Sign in" : "Create account"}
+            {m === "signIn" ? A.signIn : A.signUp}
           </Button>
         ))}
       </div>
@@ -183,25 +177,25 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} noValidate>
         {mode === "signUp" && (
           <fieldset className="mb-4" style={{ border: 0, padding: 0, margin: "0 0 16px" }}>
-            <legend className="field-label mb-2">I&apos;m a…</legend>
+            <legend className="field-label mb-2">{A.iAm}</legend>
             <div className="flex gap-6">
               {(["student", "teacher"] as const).map((r) => (
                 <label key={r} className="text-body flex items-center gap-2 cursor-pointer">
                   <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} />
-                  {r === "student" ? "Student" : "Teacher"}
+                  {r === "student" ? t.common.student : t.common.teacher}
                 </label>
               ))}
             </div>
             {role === "teacher" && (
               <p className="text-caption mt-2">
-                Teacher accounts can create classes and see the progress of students who join them.
+                {A.teacherNote}
               </p>
             )}
           </fieldset>
         )}
         {mode === "signUp" && (
           <TextField
-            label="Name"
+            label={A.name}
             autoComplete="name"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
@@ -210,7 +204,7 @@ export default function LoginPage() {
           />
         )}
         <TextField
-          label="Email"
+          label={A.email}
           type="email"
           autoComplete="email"
           value={email}
@@ -218,7 +212,7 @@ export default function LoginPage() {
           required
         />
         <TextField
-          label="Password"
+          label={A.password}
           type="password"
           autoComplete={mode === "signIn" ? "current-password" : "new-password"}
           value={password}
@@ -226,7 +220,7 @@ export default function LoginPage() {
           minLength={mode === "signUp" ? 8 : undefined}
           required
         />
-        {mode === "signUp" && <p className="text-caption mb-4">At least 8 characters.</p>}
+        {mode === "signUp" && <p className="text-caption mb-4">{A.min8}</p>}
 
         {error && (
           <Card className="mb-4">
@@ -240,7 +234,7 @@ export default function LoginPage() {
         )}
 
         <Button type="submit" variant="primary" size="lg" disabled={busy}>
-          {busy ? "Please wait…" : mode === "signIn" ? "Sign in" : "Create account"}
+          {busy ? A.wait : mode === "signIn" ? A.signIn : A.signUp}
         </Button>
       </form>
     </main>

@@ -11,8 +11,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { AUTH_CHANGED_EVENT, readSession, type AuthSession } from "@/lib/authSession";
+import { useI18n } from "@/lib/i18n/client";
 
 export function TeacherGate({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  const T = t.teacher;
   const [session, setSession] = useState<AuthSession | null | undefined>(undefined);
 
   useEffect(() => {
@@ -25,7 +28,7 @@ export function TeacherGate({ children }: { children: ReactNode }) {
   if (session === undefined) {
     return (
       <main className="max-w-5xl mx-auto px-6 py-16">
-        <p className="text-small text-ink-soft">Loading…</p>
+        <p className="text-small text-ink-soft">{t.common.loading}</p>
       </main>
     );
   }
@@ -33,15 +36,13 @@ export function TeacherGate({ children }: { children: ReactNode }) {
   if (!session || session.user.role !== "teacher") {
     return (
       <main className="max-w-xl mx-auto px-6 py-24">
-        <p className="text-caption mb-3">Teacher area</p>
-        <h1 className="text-h1 mb-4">For teacher accounts.</h1>
+        <p className="text-caption mb-3">{T.area}</p>
+        <h1 className="text-h1 mb-4">{T.gateTitle}</h1>
         <p className="text-body text-ink-soft mb-8">
-          {session
-            ? "You're signed in with a student account. Teachers create classes, share a join code with their students and follow their progress here."
-            : "Sign in with a teacher account to create classes, share a join code with your students and follow their progress."}
+          {session ? T.gateStudent : T.gateOut}
         </p>
         <Link href="/login">
-          <Button variant="primary" size="lg">{session ? "Account" : "Sign in or create a teacher account"}</Button>
+          <Button variant="primary" size="lg">{session ? T.gateAccount : T.gateSignIn}</Button>
         </Link>
       </main>
     );

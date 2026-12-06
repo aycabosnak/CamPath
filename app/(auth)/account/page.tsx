@@ -21,6 +21,8 @@ import {
 } from "@/services/accountService";
 import { TextField } from "@/components/ui/Form";
 import { formatDate } from "@/lib/formatDate";
+import { useI18n } from "@/lib/i18n/client";
+import { apiErrorText } from "@/lib/i18n/apiErrors";
 
 type Status = { tone: "ok" | "error"; text: string } | null;
 
@@ -36,11 +38,14 @@ function StatusLine({ status }: { status: Status }) {
   );
 }
 
-function errorText(e: unknown) {
-  return e instanceof Error ? e.message : "Something went wrong. Try again.";
+function useErrorText() {
+  const { t, lang } = useI18n();
+  return (e: unknown) => apiErrorText(e, lang, t.common.serverDown);
 }
 
 export default function AccountPage() {
+  const { t } = useI18n();
+  const C = t.account;
   const [session, setSession] = useState<AuthSession | null | undefined>(undefined);
   const [browserData, setBrowserData] = useState(false);
   const [justDeleted, setJustDeleted] = useState(false);
@@ -59,7 +64,7 @@ export default function AccountPage() {
   if (session === undefined) {
     return (
       <main className="max-w-3xl mx-auto px-6 py-24">
-        <p className="text-small text-ink-soft">Loading…</p>
+        <p className="text-small text-ink-soft">{t.common.loading}</p>
       </main>
     );
   }
@@ -67,17 +72,15 @@ export default function AccountPage() {
   return (
     <main className="max-w-3xl mx-auto px-6 py-16">
       <header className="mb-10">
-        <h1 className="text-display-l mb-3">Account</h1>
+        <h1 className="text-display-l mb-3">{C.title}</h1>
         <p className="text-body-l text-ink-soft">
-          {session
-            ? "Your details, your password and the data CamPath keeps for you."
-            : "You are not signed in, so your progress is saved only in this browser."}
+          {session ? C.leadIn : C.leadOut}
         </p>
       </header>
 
       {justDeleted && !session ? (
         <p role="status" className="info-note mb-8">
-          Your account has been deleted. You can keep studying without an account.
+          {C.deleted}
         </p>
       ) : null}
 
@@ -87,12 +90,12 @@ export default function AccountPage() {
           <PasswordSection />
           <DataSection signedIn browserData={browserData} />
           <section className="account-section">
-            <h2 className="text-h2 mb-2">Sign out</h2>
+            <h2 className="text-h2 mb-2">{C.signOutTitle}</h2>
             <p className="text-body text-ink-soft mb-5">
-              Your progress stays in this browser and in your account.
+              {C.signOutText}
             </p>
             <button type="button" className="btn btn-secondary" onClick={() => signOut()}>
-              Sign out on this device
+              {C.signOutBtn}
             </button>
           </section>
           <DeleteSection session={session} />
@@ -100,19 +103,18 @@ export default function AccountPage() {
       ) : (
         <>
           <section className="account-section">
-            <h2 className="text-h2 mb-2">Keep your progress everywhere</h2>
+            <h2 className="text-h2 mb-2">{C.everywhereTitle}</h2>
             <p className="text-body text-ink-soft mb-5">
-              With a free account your progress is saved to your account and available on every
-              device. What you have done in this browser is added when you sign in.
+              {C.everywhereText}
             </p>
-            <Link href="/login" className="btn btn-primary">Sign in or create an account</Link>
+            <Link href="/login" className="btn btn-primary">{C.everywhereBtn}</Link>
           </section>
           <DataSection signedIn={false} browserData={browserData} />
         </>
       )}
 
       <p className="text-small text-ink-soft mt-10">
-        Read what CamPath stores in the <Link href="/privacy" className="underline underline-offset-2">privacy notice</Link>.
+        {C.privacy} <Link href="/privacy" className="underline underline-offset-2">{C.privacyLink}</Link>.
       </p>
     </main>
   );
@@ -121,6 +123,9 @@ export default function AccountPage() {
 /* ------------------------------------------------------------ Profile */
 
 function ProfileSection({ session }: { session: AuthSession }) {
+  const { t, lang } = useI18n();
+  const C = t.account;
+  const errorText = useErrorText();
   const [name, setName] = useState(session.user.displayName);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status>(null);
@@ -132,7 +137,7 @@ function ProfileSection({ session }: { session: AuthSession }) {
     setStatus(null);
     try {
       await renameAccount(name.trim());
-      setStatus({ tone: "ok", text: "Name saved." });
+      setStatus({ tone: "ok", text: C.nameSaved });
     } catch (err) {
       setStatus({ tone: "error", text: errorText(err) });
     } finally {
@@ -142,23 +147,23 @@ function ProfileSection({ session }: { session: AuthSession }) {
 
   return (
     <section className="account-section" aria-labelledby="profile-heading">
-      <h2 id="profile-heading" className="text-h2 mb-5">Profile</h2>
+      <h2 id="profile-heading" className="text-h2 mb-5">{C.profile}</h2>
       <dl className="account-facts">
-        <div><dt>Email</dt><dd>{session.user.email}</dd></div>
-        <div><dt>Account type</dt><dd>{session.user.role === "teacher" ? "Teacher" : "Student"}</dd></div>
-        <div><dt>Member since</dt><dd>{formatDate(session.user.createdAt)}</dd></div>
+        <div><dt>{t.auth.email}</dt><dd>{session.user.email}</dd></div>
+        <div><dt>{C.type}</dt><dd>{session.user.role === "teacher" ? t.common.teacher : t.common.student}</dd></div>
+        <div><dt>{C.since}</dt><dd>{formatDate(session.user.createdAt, lang)}</dd></div>
       </dl>
       <form onSubmit={save} className="account-form">
         <TextField
-          label="Name"
+          label={t.auth.name}
           value={name}
           maxLength={60}
           autoComplete="name"
           onChange={(e) => setName(e.target.value)}
         />
-        <p className="text-small text-ink-soft -mt-2 mb-4">Teachers of classes you join see this name.</p>
+        <p className="text-small text-ink-soft -mt-2 mb-4">{C.nameHint}</p>
         <button type="submit" className="btn btn-primary" disabled={!changed || busy}>
-          {busy ? "Saving…" : "Save name"}
+          {busy ? C.saving : C.saveName}
         </button>
         <StatusLine status={status} />
       </form>
@@ -169,6 +174,9 @@ function ProfileSection({ session }: { session: AuthSession }) {
 /* ----------------------------------------------------------- Password */
 
 function PasswordSection() {
+  const { t } = useI18n();
+  const C = t.account;
+  const errorText = useErrorText();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -189,7 +197,7 @@ function PasswordSection() {
       setCurrent("");
       setNext("");
       setConfirm("");
-      setStatus({ tone: "ok", text: "Password changed. Use the new one next time you sign in." });
+      setStatus({ tone: "ok", text: C.changed });
     } catch (err) {
       setStatus({ tone: "error", text: errorText(err) });
     } finally {
@@ -199,33 +207,33 @@ function PasswordSection() {
 
   return (
     <section className="account-section" aria-labelledby="password-heading">
-      <h2 id="password-heading" className="text-h2 mb-5">Password</h2>
+      <h2 id="password-heading" className="text-h2 mb-5">{C.password}</h2>
       <form onSubmit={submit} className="account-form">
         <TextField
-          label="Current password"
+          label={C.current}
           type="password"
           autoComplete="current-password"
           value={current}
           onChange={(e) => setCurrent(e.target.value)}
         />
         <TextField
-          label="New password"
+          label={C.new}
           type="password"
           autoComplete="new-password"
           value={next}
           onChange={(e) => setNext(e.target.value)}
-          error={tooShort ? "Use at least 8 characters." : undefined}
+          error={tooShort ? C.tooShort : undefined}
         />
         <TextField
-          label="Repeat new password"
+          label={C.repeat}
           type="password"
           autoComplete="new-password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
-          error={mismatch ? "The passwords do not match." : undefined}
+          error={mismatch ? C.mismatch : undefined}
         />
         <button type="submit" className="btn btn-primary" disabled={!ready || busy}>
-          {busy ? "Changing…" : "Change password"}
+          {busy ? C.changing : C.change}
         </button>
         <StatusLine status={status} />
       </form>
@@ -236,6 +244,9 @@ function PasswordSection() {
 /* --------------------------------------------------------------- Data */
 
 function DataSection({ signedIn, browserData }: { signedIn: boolean; browserData: boolean }) {
+  const { t } = useI18n();
+  const C = t.account;
+  const errorText = useErrorText();
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status>(null);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -245,7 +256,7 @@ function DataSection({ signedIn, browserData }: { signedIn: boolean; browserData
     setStatus(null);
     try {
       await downloadAccountData();
-      setStatus({ tone: "ok", text: "Downloaded campath-account-data.json." });
+      setStatus({ tone: "ok", text: C.downloaded("campath-account-data.json") });
     } catch (err) {
       setStatus({ tone: "error", text: errorText(err) });
     } finally {
@@ -255,14 +266,14 @@ function DataSection({ signedIn, browserData }: { signedIn: boolean; browserData
 
   return (
     <section className="account-section" aria-labelledby="data-heading">
-      <h2 id="data-heading" className="text-h2 mb-2">Your data</h2>
+      <h2 id="data-heading" className="text-h2 mb-2">{C.data}</h2>
       <p className="text-body text-ink-soft mb-5">
-        Download a copy as a JSON file you can open in any text editor.
+        {C.dataText}
       </p>
       <div className="flex flex-wrap gap-3">
         {signedIn ? (
           <button type="button" className="btn btn-primary" onClick={downloadAccount} disabled={busy}>
-            {busy ? "Preparing…" : "Download account data"}
+            {busy ? C.preparing : C.downloadAccount}
           </button>
         ) : null}
         <button
@@ -270,21 +281,20 @@ function DataSection({ signedIn, browserData }: { signedIn: boolean; browserData
           className="btn btn-secondary"
           onClick={() => {
             downloadBrowserData();
-            setStatus({ tone: "ok", text: "Downloaded campath-browser-data.json." });
+            setStatus({ tone: "ok", text: C.downloaded("campath-browser-data.json") });
           }}
           disabled={!browserData}
         >
-          Download data in this browser
+          {C.downloadBrowser}
         </button>
       </div>
       <StatusLine status={status} />
 
       {!signedIn && browserData ? (
         <div className="mt-8">
-          <h3 className="text-h3 mb-2">Clear this browser</h3>
+          <h3 className="text-h3 mb-2">{C.clearTitle}</h3>
           <p className="text-body text-ink-soft mb-4">
-            Removes your lessons, test results and Placement Test result from this browser. This
-            cannot be undone.
+            {C.clearText}
           </p>
           {confirmClear ? (
             <div className="flex flex-wrap gap-3">
@@ -294,18 +304,18 @@ function DataSection({ signedIn, browserData }: { signedIn: boolean; browserData
                 onClick={() => {
                   clearBrowserData();
                   setConfirmClear(false);
-                  setStatus({ tone: "ok", text: "Progress removed from this browser." });
+                  setStatus({ tone: "ok", text: C.cleared });
                 }}
               >
-                Yes, remove my progress
+                {C.clearYes}
               </button>
               <button type="button" className="btn btn-secondary" onClick={() => setConfirmClear(false)}>
-                Keep it
+                {C.keep}
               </button>
             </div>
           ) : (
             <button type="button" className="btn btn-secondary" onClick={() => setConfirmClear(true)}>
-              Clear progress in this browser
+              {C.clearBtn}
             </button>
           )}
         </div>
@@ -317,6 +327,9 @@ function DataSection({ signedIn, browserData }: { signedIn: boolean; browserData
 /* ------------------------------------------------------------- Delete */
 
 function DeleteSection({ session }: { session: AuthSession }) {
+  const { t } = useI18n();
+  const C = t.account;
+  const errorText = useErrorText();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [understood, setUnderstood] = useState(false);
@@ -341,21 +354,19 @@ function DeleteSection({ session }: { session: AuthSession }) {
 
   return (
     <section className="account-section account-danger" aria-labelledby="delete-heading">
-      <h2 id="delete-heading" className="text-h2 mb-2">Delete account</h2>
+      <h2 id="delete-heading" className="text-h2 mb-2">{C.deleteTitle}</h2>
       <p className="text-body text-ink-soft mb-4">
-        This permanently deletes your account and the progress saved in it
-        {isTeacher ? ", and every class you teach with its assignments" : ", and removes you from your classes"}.
-        It cannot be undone. Download your data first if you want a copy.
+        {isTeacher ? C.deleteTextTeacher : C.deleteTextStudent}
       </p>
 
       {!open ? (
         <button type="button" className="btn btn-danger-outline" onClick={() => setOpen(true)}>
-          Delete my account…
+          {C.deleteOpen}
         </button>
       ) : (
         <form onSubmit={submit} className="account-form">
           <TextField
-            label="Your password"
+            label={C.yourPassword}
             type="password"
             autoComplete="current-password"
             value={password}
@@ -363,18 +374,18 @@ function DeleteSection({ session }: { session: AuthSession }) {
           />
           <label className="account-check">
             <input type="checkbox" checked={clearBrowser} onChange={(e) => setClearBrowser(e.target.checked)} />
-            <span>Also remove progress saved in this browser</span>
+            <span>{C.alsoBrowser}</span>
           </label>
           <label className="account-check">
             <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
-            <span>I understand this cannot be undone</span>
+            <span>{C.understand}</span>
           </label>
           <div className="flex flex-wrap gap-3 mt-2">
             <button type="submit" className="btn btn-danger" disabled={!understood || !password || busy}>
-              {busy ? "Deleting…" : "Delete account permanently"}
+              {busy ? C.deleting : C.deleteBtn}
             </button>
             <button type="button" className="btn btn-secondary" onClick={() => setOpen(false)} disabled={busy}>
-              Cancel
+              {t.common.cancel}
             </button>
           </div>
           <StatusLine status={status} />
