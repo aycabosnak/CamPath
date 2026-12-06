@@ -18,6 +18,9 @@ import { SelectField, TextField } from "@/components/ui/Form";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { TeacherGate, masteryTone } from "@/components/teacher/TeacherGate";
 import { ApiError } from "@/lib/api-client";
+import { useI18n } from "@/lib/i18n/client";
+import { apiErrorText } from "@/lib/i18n/apiErrors";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 import {
   createAssignment,
   deleteAssignment,
@@ -27,34 +30,25 @@ import {
 } from "@/lib/api-client/teacher";
 import {
   ASSIGNABLE_LEVELS,
-  TARGET_TYPE_LABEL,
   getAssignmentTargets,
   levelShortLabel,
   type AssignmentTarget,
 } from "@/services/assignmentTargets";
 import { formatDay } from "@/lib/formatDate";
 
-const HEATMAP_SKILLS = [
-  ["grammar", "Gram."],
-  ["vocabulary", "Vocab."],
-  ["reading", "Read."],
-  ["listening", "Listen."],
-  ["writing", "Writ."],
-] as const;
+const HEATMAP_SKILLS = ["grammar", "vocabulary", "reading", "listening", "writing"] as const;
 
-function message(err: unknown, fallback: string) {
-  return err instanceof ApiError ? err.message : fallback;
-}
-
-function daysAgo(isoDate: string | null): string {
-  if (!isoDate) return "Not yet";
+function daysAgo(isoDate: string | null, T: Dictionary["teacher"]): string {
+  if (!isoDate) return T.notYet;
   const days = Math.floor((Date.now() - new Date(isoDate + "T00:00:00Z").getTime()) / 86_400_000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
-  return `${days} days ago`;
+  if (days <= 0) return T.today;
+  if (days === 1) return T.yesterday;
+  return T.daysAgo(days);
 }
 
 function AssignmentForm({ classId, onCreated }: { classId: string; onCreated: () => void }) {
+  const { t, lang } = useI18n();
+  const T = t.teacher;
   const [level, setLevel] = useState(ASSIGNABLE_LEVELS[0].slug);
   const [targets, setTargets] = useState<AssignmentTarget[]>([]);
   const [targetKey, setTargetKey] = useState("");
@@ -63,21 +57,22 @@ function AssignmentForm({ classId, onCreated }: { classId: string; onCreated: ()
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getAssignmentTargets(level).then((t) => {
-      setTargets(t);
-      setTargetKey(t[0] ? `${t[0].type}|${t[0].key}` : "");
+    getAssignmentTargets(level).then((list) => {
+      setTargets(list);
+      setTargetKey(list[0] ? `${list[0].type}|${list[0].key}` : "");
     });
   }, [level]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const target = targets.find((t) => `${t.type}|${t.key}` === targetKey);
+    const target = targets.find((x) => `${x.type}|${x.key}` === targetKey);
     if (!target) return;
     setBusy(true);
     setError(null);
     try {
+      // Stored titles stay in English (data); the UI words tests itself.
       const title =
-        target.type === "lesson" ? target.title : `${levelShortLabel(level)} ${TARGET_TYPE_LABEL[target.type]}`;
+        target.type === "lesson" ? target.title : `${levelShortLabel(level)} ${target.type === "mixed_test" ? "Mixed Test" : "Progress Check"}`;
       await createAssignment(classId, {
         targetType: target.type,
         targetKey: target.key,
@@ -88,7 +83,7 @@ function AssignmentForm({ classId, onCreated }: { classId: string; onCreated: ()
       setDueDate("");
       onCreated();
     } catch (err) {
-      setError(message(err, "Couldn't create the assignment."));
+      setError(apiErrorText(err, lang, t.common.serverDown, T.assignFail));
     } finally {
       setBusy(false);
     }
@@ -96,27 +91,27 @@ function AssignmentForm({ classId, onCreated }: { classId: string; onCreated: ()
 
   return (
     <Card className="mb-6">
-      <p className="card-eyebrow mb-4">New assignment</p>
+      <p className="card-eyebrow mb-4">{T.newAssignment}</p>
       <form onSubmit={submit} className="grid gap-x-4" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
         <SelectField
-          label="Level"
+          label={T.level}
           value={level}
           onChange={(e) => setLevel(e.target.value)}
-          options={ASSIGNABLE_LEVELS.map((l) => ({ value: l.slug, label: l.title }))}
+          options={ASSIGNABLE_LEVELS.map((l) => ({ value: l.slug, label: `${l.shortLabel} ${t.levelNames[l.slug] ?? l.title}` }))}
         />
         <SelectField
-          label="Activity"
+          label={T.activity}
           value={targetKey}
           onChange={(e) => setTargetKey(e.target.value)}
-          options={targets.map((t) => ({
-            value: `${t.type}|${t.key}`,
-            label: t.type === "lesson" ? `Lesson — ${t.title}` : TARGET_TYPE_LABEL[t.type],
+          options={targets.map((x) => ({
+            value: `${x.type}|${x.key}`,
+            label: x.type === "lesson" ? T.lessonOpt(x.title) : T.types[x.type],
           }))}
         />
-        <TextField label="Due date (optional)" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+        <TextField label={T.dueDate} type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
         <div className="mb-4 flex items-end">
           <Button type="submit" variant="primary" disabled={busy || !targetKey}>
-            {busy ? "Assigning…" : "Assign to class"}
+            {busy ? T.assigning : T.assign}
           </Button>
         </div>
       </form>
@@ -130,6 +125,8 @@ function AssignmentForm({ classId, onCreated }: { classId: string; onCreated: ()
 }
 
 function ClassView({ classId }: { classId: string }) {
+  const { t, lang } = useI18n();
+  const T = t.teacher;
   const router = useRouter();
   const [data, setData] = useState<ClassDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -138,7 +135,10 @@ function ClassView({ classId }: { classId: string }) {
   const load = useCallback(() => {
     getClass(classId)
       .then(setData)
-      .catch((e) => setError(e instanceof ApiError && e.status === 404 ? "Class not found." : message(e, "Couldn't load this class.")));
+      .catch((e) =>
+        setError(e instanceof ApiError && e.status === 404 ? T.notFound : apiErrorText(e, lang, t.common.serverDown, T.loadFail))
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [classId]);
 
   useEffect(load, [load]);
@@ -147,14 +147,14 @@ function ClassView({ classId }: { classId: string }) {
     return (
       <main className="max-w-5xl mx-auto px-6 py-16">
         <p className="text-body mb-4">{error}</p>
-        <Link href="/teacher/classes" className="text-small underline">Back to your classes</Link>
+        <Link href="/teacher/classes" className="text-small underline">{T.back}</Link>
       </main>
     );
   }
   if (!data) {
     return (
       <main className="max-w-5xl mx-auto px-6 py-16">
-        <p className="text-small text-ink-soft">Loading class…</p>
+        <p className="text-small text-ink-soft">{T.loadingClass}</p>
       </main>
     );
   }
@@ -171,45 +171,44 @@ function ClassView({ classId }: { classId: string }) {
 
   return (
     <main className="max-w-5xl mx-auto px-6 py-16">
-      <Link href="/teacher/classes" className="text-small underline">← Your classes</Link>
+      <Link href="/teacher/classes" className="text-small underline">← {T.back}</Link>
       <div className="flex flex-wrap items-end justify-between gap-6 mt-4 mb-10">
         <div>
-          <p className="text-caption mb-2">Class</p>
+          <p className="text-caption mb-2">{T.classLabel}</p>
           <h1 className="text-h1">{data.name}</h1>
         </div>
         <Card>
-          <p className="card-eyebrow mb-1">Join code — share with students</p>
+          <p className="card-eyebrow mb-1">{T.shareCode}</p>
           <div className="flex items-center gap-3">
             <span className="text-h2" style={{ fontFamily: "var(--font-mono)", letterSpacing: "0.15em" }}>
               {data.inviteCode}
             </span>
-            <Button variant="secondary" size="sm" onClick={copyCode}>{copied ? "Copied" : "Copy"}</Button>
+            <Button variant="secondary" size="sm" onClick={copyCode}>{copied ? T.copied : T.copy}</Button>
           </div>
-          <p className="text-caption mt-2">Students enter it on the “My Classes” page.</p>
+          <p className="text-caption mt-2">{T.codeWhere}</p>
         </Card>
       </div>
 
       {/* ---------------------------------------------------- Students */}
-      <h2 className="text-h2 mb-4">Students ({data.students.length})</h2>
+      <h2 className="text-h2 mb-4">{T.students(data.students.length)}</h2>
       {data.students.length === 0 ? (
         <Card className="mb-12">
-          <p className="text-body">
-            No students yet. Share the join code <strong>{data.inviteCode}</strong>; students sign in, open{" "}
-            <em>My Classes</em> and enter it. Their progress appears here once they join.
-          </p>
+          <p className="text-body">{T.noStudents(data.inviteCode)}</p>
         </Card>
       ) : (
         <div className="mb-12" style={{ overflowX: "auto" }}>
           <table className="w-full text-small" style={{ borderCollapse: "collapse", minWidth: 760 }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--color-line)", textAlign: "left" }}>
-                <th className="py-2 pr-4">Student</th>
-                <th className="py-2 pr-4">Placement</th>
-                <th className="py-2 pr-4">Lessons</th>
-                <th className="py-2 pr-4">Assignments</th>
-                <th className="py-2 pr-4">Last active</th>
-                {HEATMAP_SKILLS.map(([, label]) => (
-                  <th key={label} className="py-2 px-1 text-center">{label}</th>
+                <th className="py-2 pr-4">{T.colStudent}</th>
+                <th className="py-2 pr-4">{T.colPlacement}</th>
+                <th className="py-2 pr-4">{T.colLessons}</th>
+                <th className="py-2 pr-4">{T.colAssignments}</th>
+                <th className="py-2 pr-4">{T.colLast}</th>
+                {HEATMAP_SKILLS.map((skill) => (
+                  <th key={skill} className="py-2 px-1 text-center">
+                    <abbr title={t.skills[skill]} style={{ textDecoration: "none" }}>{T.short[skill]}</abbr>
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -226,14 +225,14 @@ function ClassView({ classId }: { classId: string }) {
                   <td className="py-3 pr-4">
                     {s.assignmentsCompleted}/{data.assignments.length}
                   </td>
-                  <td className="py-3 pr-4">{daysAgo(s.lastStudyDay)}</td>
-                  {HEATMAP_SKILLS.map(([skill]) => {
+                  <td className="py-3 pr-4">{daysAgo(s.lastStudyDay, T)}</td>
+                  {HEATMAP_SKILLS.map((skill) => {
                     const v = s.mastery[skill];
                     const tone = masteryTone(v);
                     return (
                       <td key={skill} className="py-1 px-1 text-center">
                         <span
-                          title={v === undefined ? "Not measured yet" : `${v}%`}
+                          title={v === undefined ? T.notMeasured : t.placement.pct(v)}
                           style={{
                             display: "inline-block",
                             minWidth: 44,
@@ -244,7 +243,7 @@ function ClassView({ classId }: { classId: string }) {
                             fontWeight: 600,
                           }}
                         >
-                          {v === undefined ? "—" : `${v}%`}
+                          {v === undefined ? "—" : t.placement.pct(v)}
                         </span>
                       </td>
                     );
@@ -254,16 +253,16 @@ function ClassView({ classId }: { classId: string }) {
             </tbody>
           </table>
           <p className="text-caption mt-3">
-            Mastery comes from each student&apos;s Placement Test, Progress Checks and practice. “—” means not measured yet.
+            {T.masteryNote}
           </p>
         </div>
       )}
 
       {/* ------------------------------------------------- Assignments */}
-      <h2 className="text-h2 mb-4">Assignments ({data.assignments.length})</h2>
+      <h2 className="text-h2 mb-4">{T.assignments(data.assignments.length)}</h2>
       <AssignmentForm classId={classId} onCreated={load} />
       {data.assignments.length === 0 ? (
-        <p className="text-body text-ink-soft mb-12">No assignments yet.</p>
+        <p className="text-body text-ink-soft mb-12">{T.noAssignments}</p>
       ) : (
         <div className="grid gap-3 mb-12">
           {data.assignments.map((a) => {
@@ -273,22 +272,24 @@ function ClassView({ classId }: { classId: string }) {
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div style={{ flex: "1 1 260px" }}>
                     <p className="card-eyebrow mb-1">
-                      {levelShortLabel(a.levelSlug)} · {TARGET_TYPE_LABEL[a.targetType]}
-                      {a.dueDate ? ` · Due ${formatDay(a.dueDate)}` : ""}
+                      {levelShortLabel(a.levelSlug)} · {T.types[a.targetType]}
+                      {a.dueDate ? ` · ${t.common.due(formatDay(a.dueDate, lang))}` : ""}
                     </p>
-                    <p className="text-body mb-2">{a.title}</p>
-                    <ProgressBar value={pct} label={`${a.completedCount} of ${a.studentCount} completed`} />
+                    <p className="text-body mb-2">
+                      {a.targetType === "lesson" ? <span lang="en">{a.title}</span> : `${levelShortLabel(a.levelSlug)} ${T.types[a.targetType]}`}
+                    </p>
+                    <ProgressBar value={pct} label={T.completed(a.completedCount, a.studentCount)} />
                   </div>
                   <Button
                     variant="tertiary"
                     size="sm"
                     onClick={async () => {
-                      if (!window.confirm(`Delete the assignment “${a.title}”? Students' progress is not affected.`)) return;
+                      if (!window.confirm(T.deleteAssignConfirm(a.title))) return;
                       await deleteAssignment(classId, a.id).catch(() => undefined);
                       load();
                     }}
                   >
-                    Delete
+                    {T.delete}
                   </Button>
                 </div>
               </Card>
@@ -300,18 +301,18 @@ function ClassView({ classId }: { classId: string }) {
       {/* ---------------------------------------------------- Danger */}
       <div className="flex flex-wrap gap-3" style={{ borderTop: "1px solid var(--color-line)", paddingTop: 24 }}>
         {data.students.length > 0 && (
-          <p className="text-caption w-full">To remove a student, open their page.</p>
+          <p className="text-caption w-full">{T.removeHint}</p>
         )}
         <Button
           variant="tertiary"
           size="sm"
           onClick={async () => {
-            if (!window.confirm(`Delete the class “${data.name}”? Students leave it and its assignments are deleted. Their own progress is kept.`)) return;
+            if (!window.confirm(T.deleteClassConfirm(data.name))) return;
             await deleteClass(classId).catch(() => undefined);
             router.push("/teacher/classes");
           }}
         >
-          Delete class
+          {T.deleteClass}
         </Button>
       </div>
     </main>
