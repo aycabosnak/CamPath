@@ -76,7 +76,7 @@ export default function TestLevelPage() {
   return (
     <main className="max-w-4xl mx-auto px-6 py-16">
       <p className="text-caption mb-2">
-        <Link href="/learn" className="text-ink-soft">Learn</Link> / {meta.title}
+        <Link href="/learn" className="text-ink-soft">Levels</Link> / {meta.title}
       </p>
       <div className="flex items-center gap-2 mb-3">
         <span className="badge badge-neutral">{meta.shortLabel}</span>
@@ -89,14 +89,14 @@ export default function TestLevelPage() {
       <Card className="mb-12 level-progress-card">
         <div className="grid gap-6 level-progress-layout">
           <div>
-            <p className="card-eyebrow mb-2">Your progress</p>
+            <p className="card-eyebrow mb-2">Your progress in this level</p>
             <p className="text-h3 mb-4">
               {progress.completedCount} of {progress.totalCount} learning steps complete
             </p>
             <ProgressBar value={progressPercentage} label={`${meta.shortLabel} completion`} />
           </div>
           <div>
-            <p className="card-eyebrow mb-2">Continue</p>
+            <p className="card-eyebrow mb-2">Next step</p>
             {progress.nextItem ? (
               <>
                 <p className="text-h3 mb-1">{progress.nextItem.title}</p>
@@ -121,10 +121,10 @@ export default function TestLevelPage() {
       </Card>
 
       <section className="mb-14">
-        <p className="card-eyebrow mb-2">Learn</p>
-        <h2 className="text-h2 mb-2">Learning areas</h2>
+        <h2 className="text-h2 mb-2">1. Lessons and practice</h2>
         <p className="text-small text-ink-soft mb-6">
-          Lessons teach the concept first. Focused practice lets you revisit one skill.
+          <strong>Start lesson</strong> teaches a topic with examples. <strong>Extra practice</strong>{" "}
+          gives you more questions on the same skill.
         </p>
 
         <div className="grid gap-4 learning-area-grid">
@@ -151,12 +151,12 @@ export default function TestLevelPage() {
                 <div className="flex flex-wrap gap-3">
                   {area.lessonHref && (
                     <Link href={area.lessonHref}>
-                      <Button variant="primary" size="sm">Learn</Button>
+                      <Button variant="primary" size="sm">Start lesson</Button>
                     </Link>
                   )}
                   {area.practiceHref && (
                     <Link href={area.practiceHref}>
-                      <Button variant="secondary" size="sm">Practice</Button>
+                      <Button variant="secondary" size="sm">Extra practice</Button>
                     </Link>
                   )}
                 </div>
@@ -167,10 +167,10 @@ export default function TestLevelPage() {
       </section>
 
       <section id="test-yourself" className="mb-14 scroll-mt-8">
-        <p className="card-eyebrow mb-2">Test yourself</p>
-        <h2 className="text-h2 mb-2">Assess what you know</h2>
+        <h2 className="text-h2 mb-2">2. Tests</h2>
         <p className="text-small text-ink-soft mb-6">
-          Mixed Tests are rehearsal. The Progress Check is the level-exit diagnostic.
+          The <strong>Mixed Test</strong> is a practice test you can take as often as you like. The{" "}
+          <strong>Progress Check</strong> is the final test that shows whether you have finished the level.
         </p>
 
         <div className="grid gap-4 assessment-grid">
@@ -217,10 +217,9 @@ export default function TestLevelPage() {
 
       {nodes.length > 0 && (
         <section>
-          <p className="card-eyebrow mb-2">Full level path</p>
-          <h2 className="text-h2 mb-2">{meta.isBridge ? "Bridge progression" : "Learning progression"}</h2>
+          <h2 className="text-h2 mb-2">The whole level, step by step</h2>
           <p className="text-small text-ink-soft mb-6">
-            Lessons lead into the Mixed Test, then the Progress Check. Nothing is locked.
+            Lessons first, then the Mixed Test, then the Progress Check. Nothing is locked.
           </p>
           <Card>
             <StudyPath nodes={nodes} mode="guided" onSelectNode={goToNode} />

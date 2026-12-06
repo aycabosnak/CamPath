@@ -25,26 +25,18 @@ function useSession(): AuthSession | null {
   return session;
 }
 
+// One entry for studying: every level page holds its lessons, practice
+// and tests, so separate Learn / Tests / Practice tabs only repeated the
+// same level list three times.
 const NAV_LINKS = [
   { label: "Home", href: "/", match: (path: string) => path === "/" },
   {
-    label: "Learn",
+    label: "Levels",
     href: "/learn",
     match: (path: string) =>
-      path.startsWith("/learn") ||
-      (path.startsWith("/tests/") &&
-        (path.includes("/lessons/") || path.split("/").filter(Boolean).length === 2)),
+      path.startsWith("/learn") || path.startsWith("/tests") || path.startsWith("/practice"),
   },
-  {
-    label: "Tests",
-    href: "/tests",
-    match: (path: string) =>
-      path === "/tests" ||
-      (path.startsWith("/tests/") &&
-        !path.includes("/lessons/") &&
-        path.split("/").filter(Boolean).length >= 3),
-  },
-  { label: "Practice", href: "/practice", match: (path: string) => path.startsWith("/practice") },
+  { label: "Exams", href: "/exams", match: (path: string) => path.startsWith("/exams") },
   { label: "My Journey", href: "/my-journey", match: (path: string) => path.startsWith("/my-journey") },
 ];
 
