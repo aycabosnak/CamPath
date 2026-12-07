@@ -49,7 +49,7 @@ export const tr: Dictionary = {
 
   levelDescriptions: {
     "a1-elementary": "'to be' ve Present Simple, aile ve yiyecek kelimeleri, kısa notlar, e-postalar ve sevdiğin şeyler.",
-    "a2-pre-intermediate": "Geçmiş zaman, günlük rutinler, kısa hikâyeler ve arkadaşça mesajlar.",
+    "a2-pre-intermediate": "Geçmiş zaman ve karşılaştırmalar, günlük rutinler, seyahat, kısa hikâyeler ve arkadaşça mesajlar.",
     "b1-intermediate": "Birinci koşul cümleleri, gelecek planları, metinden ana fikir ve ayrıntı bulma, fikir belirtme.",
     "b1-plus-upper-intermediate": "Present perfect continuous, çevre ve teknoloji kelimeleri, artı-eksi yazıları.",
     "b2-pre-advanced": "Anlama göre zaman seçimi, tahmin bildiren modallar, resmî anlatım, görüş içeren metinler.",

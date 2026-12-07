@@ -209,6 +209,79 @@ export const AUDIO_LESSONS: Record<string, CurriculumLesson[]> = {
       questions: [],
       completionMessage: "You can now describe your day out loud in the past simple.",
     },
+    // ---- Second lesson set (December 2026)
+    {
+      id: "a2-listening-2",
+      level: "a2-pre-intermediate",
+      skill: "listening",
+      title: "Short Conversations: When, Where, How Much",
+      introLabel: "Listening",
+      introText:
+        "In short conversations, people often change a plan, so the first thing you hear may not be the answer. Before you play the clip, read the questions and decide what you need: a day, a place, a time or a price. Listen to the end of each part before you choose.",
+      audioScript: [
+        { speaker: "Maya", text: "Hi Sam. Is the football match on Friday?" },
+        { speaker: "Sam", text: "No, not Friday — it's on Saturday now. It starts at three o'clock." },
+        { speaker: "Maya", text: "Great. Shall we meet at the stadium?" },
+        { speaker: "Sam", text: "It's very busy there. Let's meet outside the cinema at quarter past two, and walk together." },
+        { speaker: "Maya", text: "OK. How much are the tickets?" },
+        { speaker: "Sam", text: "Adult tickets are eight pounds, but students pay six. So bring your student card!" },
+      ],
+      questions: [
+        {
+          prompt: "When is the football match?",
+          options: ["On Friday", "On Saturday", "On Sunday", "Today"],
+          correctAnswer: "On Saturday",
+          reviewFeedback: "Review this concept — Sam says 'not Friday — it's on Saturday now'. The day changed.",
+          successFeedback: OK,
+        },
+        {
+          prompt: "Where do they meet before the match?",
+          options: ["At the stadium", "Outside the cinema", "At the bus station", "At Sam's house"],
+          correctAnswer: "Outside the cinema",
+          reviewFeedback: "Review this concept — Sam says 'Let's meet outside the cinema'.",
+          successFeedback: OK,
+        },
+        {
+          prompt: "What time do they meet?",
+          options: ["At 2:15", "At 2:45", "At 3:00", "At 1:45"],
+          correctAnswer: "At 2:15",
+          reviewFeedback: "Review this concept — they meet at quarter past two (2:15); the match starts at three.",
+          successFeedback: OK,
+        },
+        {
+          prompt: "How much is a student ticket?",
+          options: ["£4", "£6", "£8", "£10"],
+          correctAnswer: "£6",
+          reviewFeedback: "Review this concept — adult tickets are £8, but students pay £6.",
+          successFeedback: OK,
+        },
+        {
+          prompt: "What does Maya need to bring?",
+          options: ["Her student card", "Some food", "A football", "Her bike"],
+          correctAnswer: "Her student card",
+          reviewFeedback: "Review this concept — Sam says 'bring your student card' to get the cheaper ticket.",
+          successFeedback: OK,
+        },
+      ],
+      completionMessage: "You can now catch days, places, times and prices in a short conversation, even when the plan changes.",
+    },
+    {
+      id: "a2-speaking-2",
+      level: "a2-pre-intermediate",
+      skill: "speaking",
+      title: "Which Do You Prefer?",
+      introLabel: "Speaking",
+      introText:
+        "In the A2 Key speaking test, you talk about some options and say which one you like best, and why. Use I prefer… because…, comparatives from this level, and ask your partner: What about you?",
+      speakingPrompts: [
+        { text: "I prefer the beach because it's more relaxing than the city.", tip: "Stress the important words: preFER, BEACH, reLAXing." },
+        { text: "Going by train is faster than going by bus.", tip: "Say 'than' quickly and weakly: /ðən/." },
+        { text: "I think the museum is the most interesting place.", tip: "Pause a little after 'I think'." },
+        { text: "Which one do you like best? What about you?", tip: "Wh- questions usually go down at the end." },
+      ],
+      questions: [],
+      completionMessage: "You can now compare options, say which you prefer and ask your partner's opinion.",
+    },
   ],
 
   // ------------------------------------------------------------- B1

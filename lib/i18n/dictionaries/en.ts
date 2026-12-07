@@ -51,7 +51,7 @@ export const en = {
 
   levelDescriptions: {
     "a1-elementary": "'To be' and the present simple, family and food words, short notices, emails and your favourite things.",
-    "a2-pre-intermediate": "Past simple, daily routines, short stories and informal messages.",
+    "a2-pre-intermediate": "Past simple and comparisons, daily routines, travel, short stories and informal messages.",
     "b1-intermediate": "First conditional, future plans, reading for gist and detail, giving opinions.",
     "b1-plus-upper-intermediate": "Present perfect continuous, environment and technology words, for-and-against writing.",
     "b2-pre-advanced": "Choosing tenses by meaning, modals of deduction, formal reporting, reading arguments.",
