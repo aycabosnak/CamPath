@@ -170,6 +170,8 @@ export const tr: Dictionary = {
     nextLesson: (title: string) => `Sıradaki: ${title}`,
     nextTest: "Sıradaki: deneme testi",
     backLevel: "Seviyeye dön",
+    unitBack: "Tüm seviyeler",
+    unitExtra: "Ek ders",
   },
 
   question: {
