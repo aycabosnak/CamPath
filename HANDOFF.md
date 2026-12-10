@@ -90,7 +90,7 @@ Lessons per level (each lesson has 5 questions, except Speaking which uses spoke
 - **Placement test:** fixed 12 items with thresholds that are not empirically calibrated.
 - **Audio:** listening uses the browser's voice, not recordings.
 - **Missing content:** Use of English lessons, C2, and mock exams are not built yet.
-- **Legacy pages:** the `/learn/unit-1..3` pages are still English-only. They stay because `validate:content` and the old `completions` progress key depend on them.
+- **Legacy pages:** `/learn/unit-1..3` use the same lesson design as the level lessons, but nothing links to them any more. They stay because `validate:content` and the old `completions` progress key depend on them.
 - **Sessions:** after a password change, other devices stay signed in until their token expires (7 days).
 - **Tests:** there are no frontend automated tests.
 - **Contact:** contact is through GitHub only.

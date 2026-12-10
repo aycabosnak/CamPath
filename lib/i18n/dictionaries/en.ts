@@ -172,6 +172,8 @@ export const en = {
     nextLesson: (title: string) => `Next: ${title}`,
     nextTest: "Next: practice test",
     backLevel: "Back to the level",
+    unitBack: "All levels",
+    unitExtra: "Extra lesson",
   },
 
   question: {
